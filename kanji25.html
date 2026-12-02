@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>かん字のふくしゅう</title>
+<style>
+:root{--bg1:#fff6d6;--bg2:#d9f2ff;--card:#fff;--ink:#3b3350;--sub:#7a6f94;--main:#ff8fb1;--blue:#5bb8f5;--green:#4cc58a;--orange:#ffb347;--line:#ffd9a8;--ok:#e3f8ec;--ng:#ffe9e4;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#2b2740;--bg2:#1f3345;--card:#383357;--ink:#fff7e8;--sub:#c9c0e6;--line:#6b5c8f;--ok:#24493a;--ng:#59322f}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));font-family:"UD Digi Kyokasho NK-R","Hiragino Maru Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-size:18px}
+.wrap{max-width:820px;margin:0 auto;padding:16px}
+.screen{display:none}.screen.on{display:block}
+h1{font-size:clamp(24px,5vw,38px);text-align:center;margin:8px 0;line-height:1.3}
+.sub{text-align:center;color:var(--sub);margin:0 0 14px}
+.mascot{font-size:72px;text-align:center;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.btn{display:block;width:100%;border:0;border-radius:24px;padding:18px;margin:12px 0;font:inherit;font-size:clamp(20px,4vw,26px);font-weight:700;color:#fff;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn small{display:block;font-size:15px;font-weight:400;opacity:.95}
+.btn:disabled{opacity:.4;cursor:default}
+.b1{background:var(--main)}.b2{background:var(--orange)}.b3{background:var(--blue)}.b4{background:#9b8cf0}
+.row{display:flex;gap:12px}.row .btn{flex:1}
+.stat{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.chip{background:var(--card);border-radius:999px;padding:6px 16px;font-weight:700;border:3px solid var(--line)}
+.bar{height:16px;background:var(--card);border-radius:99px;overflow:hidden;border:3px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--main),var(--orange));transition:width .3s}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.back{border:0;background:var(--card);border-radius:14px;padding:8px 14px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;border:3px solid var(--line)}
+.guide{background:var(--card);border-radius:14px;padding:4px 12px;font-size:14px;border:3px dashed var(--blue);margin:4px 0}
+.qcard{background:var(--card);border:5px solid var(--main);border-radius:28px;height:clamp(90px,18vh,132px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 16px;text-align:center;position:relative;margin-top:18px}
+.qno{position:absolute;top:-18px;left:20px;background:var(--main);color:#fff;border-radius:99px;padding:4px 18px;font-weight:700}
+.qtext{font-size:clamp(22px,3.4vw,36px);line-height:1.6;font-weight:700}
+.qtext u{text-decoration:none;border-bottom:7px solid var(--blue);padding:0 4px;color:var(--main)}
+.acard{background:var(--card);border:5px solid var(--green);border-radius:28px;min-height:130px;margin-top:16px;display:flex;align-items:center;justify-content:center;font-size:clamp(38px,9vw,64px);font-weight:700;text-align:center;padding:12px}
+.acard.hide{border-style:dashed;color:var(--sub);font-size:22px;font-weight:400}
+.acard.pop{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.7)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+.qtext u.rev{color:var(--green);border-bottom-color:var(--green);animation:blink .35s 5}@keyframes blink{50%{opacity:0;transform:scale(1.25)}}.pad{position:relative;margin-top:8px;flex:1;min-height:140px}#cv{display:block;width:100%;height:100%;background-color:var(--card);border:5px solid var(--orange);border-radius:28px;touch-action:none;cursor:crosshair;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:80px 80px}.clr{position:absolute;right:12px;top:12px;border:0;border-radius:14px;padding:8px 14px;font:inherit;font-weight:700;background:var(--orange);color:#fff;cursor:pointer}.padlabel{position:absolute;left:18px;top:10px;color:var(--sub);font-size:15px;pointer-events:none}#play.on{display:flex;flex-direction:column;height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:420px}.notice{min-height:50px;font-size:15px;font-weight:700;color:#5a4300;background:#fff3c4;border-radius:14px;padding:4px 12px;margin:4px 0 0;display:flex;align-items:center;visibility:hidden;line-height:1.35}.notice.on{visibility:visible}.ctl{margin-top:8px}.ctl .btn{margin:0;padding:10px 8px;font-size:clamp(16px,2.4vw,22px)}.ctl #showBtn{flex:1.3}.top{margin-bottom:0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.k{position:relative;background:var(--card);border:3px solid var(--line);border-radius:16px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font:inherit;font-size:30px;font-weight:700;color:var(--ink);cursor:pointer}
+.k.done{background:var(--ok);border-color:var(--green)}
+.k.done::after{content:"";position:absolute;inset:6px;border:5px solid #ff6b81;border-radius:50%;opacity:.8}
+.big{font-size:56px;text-align:center}
+.res{background:var(--card);border-radius:24px;padding:16px;text-align:center;border:4px solid var(--line)}
+.ngl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.ngl span{background:var(--ng);border-radius:12px;padding:4px 12px;font-weight:700}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#fx b{position:absolute;top:-30px;font-size:28px;animation:fall 1.6s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="home" class="screen on">
+  <div class="mascot">📖🌟</div>
+  <h1>かん字のふくしゅう</h1>
+  <p class="sub">「こんなもの見つけたよ」から「秋がいっぱい」まで</p>
+  <div class="stat"><span class="chip" id="hOk">○ 0 / 76</span><span class="chip" id="hNg">まちがい 0</span></div>
+  <button class="btn b1" onclick="start('order')">✏️ かん字のれんしゅうをする<small>ランダムに出るよ。あってたものは さいごに もういちど！</small></button>
+  <button class="btn b2" onclick="start('wrong')">🔁 まちがえたかん字をれんしゅう<small id="hNg2"></small></button>
+  <button class="btn b3" onclick="show('list');drawList()">⭕ かん字リスト<small>おぼえたかん字に ○ がつくよ</small></button>
+</section>
+
+<section id="play" class="screen">
+  <div class="top"><button class="back" onclick="show('home');home()">← ホーム</button>
+    <div style="flex:1" class="bar"><i id="pb"></i></div><span class="chip" id="pc">1/68</span></div>
+  <div class="guide">線がひいてあるぶぶんを、かん字で書きましょう。おくりがなが ひつようなところは、ひらがなも書きましょう。</div>
+  <div class="notice" id="notice"></div>
+  <div class="qcard"><span class="qno" id="qno"></span><div class="qtext" id="qtext"></div></div>
+  <div class="pad"><canvas id="cv"></canvas><span class="padlabel">✏️ ここにかこう</span><button class="clr" onclick="sizeCv()">🧹 けす</button></div>
+  
+  
+  <div class="row ctl">
+    <button class="btn b3" id="ngBtn" onclick="judge(false)" disabled>✖<br>まちがっていたよ</button>
+    <button class="btn b2" id="showBtn" onclick="reveal()">👀 こたえをかくにんする</button>
+    <button class="btn b1" id="okBtn" onclick="judge(true)" disabled>⭕<br>あってたよ</button>
+  </div>
+</section>
+
+<section id="list" class="screen">
+  <div class="top"><button class="back" onclick="show('home');home()">← ホーム</button><h1 style="margin:0;font-size:24px">かん字リスト</h1></div>
+  <p class="sub" id="lc"></p>
+  <p class="sub">かん字をおすと ○ がつくよ。もういちどおすと きえるよ。</p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="result" class="screen">
+  <div class="mascot" id="rm">🎉</div>
+  <h1 id="rt"></h1>
+  <div class="res"><div id="rs" style="font-size:22px;line-height:1.8"></div>
+    <div id="rng"></div></div>
+  <button class="btn b2" onclick="start('wrong')">🔁 まちがえたかん字をれんしゅう</button>
+  <button class="btn b1" onclick="start(mode)">✏️ もういちど</button>
+  <button class="btn b3" onclick="show('home');home()">🏠 ホームにもどる</button>
+</section>
+</div>
+<div id="fx"></div>
+
+<script>
+// ===== データ [対象漢字, 問題文, 正解] =====
+const KANJI="引買点丸数後組万通園公夏雲羽直回分歌鳥来頭昼間当毎顔朝友遠紙母父親楽外電半工活算語国科夜午弟兄合何帰時自明交角用画番週里原野道止西寺古京東星理作秋米船台".split("");
+const Q=[
+["引","ドアを（ひく）と、へやの中が見えた。","引く"],["買","お店で本を（かった）。","買った"],
+["点丸数","（まるとてんすう）をかいた。","丸と点数"],["後","いすの（うしろ）に、かばんをおいた。","後ろ"],
+["組","わたしたちは、にねんいち（くみ）です。","組"],["組","ぶんしょうの（くみたて）をかんがえる。","組み立て"],
+["万","この車は、いち（まん）円です。","万"],["公園","きょうは、みんなで（こうえん）に行った。","公園"],
+["通","毎日、この道を（とおって）学校へ行く。","通って"],["夏","（なつやすみ）に、海へ行った。","夏休み"],
+["雲","大きな（くも）が空にうかんでいる。","雲"],["羽","とんぼの（はね）が、きらきら光っている。","羽"],
+["直","まちがえたところを（なおした）。","直した"],["回","こまが三（かい）まわった。","回"],
+["分","先生の話を聞いて、よく（わかった）。","分かった"],["歌","みんなで元気よく（うたった）。","歌った"],
+["鳥","木の上に、かわいい（とり）がとまっている。","鳥"],["来","あした、おじいちゃんが（くる）。","来る"],
+["頭","（あたま）にぼうしをかぶった。","頭"],["昼","（おひる）に、みんなでおべんとうを食べた。","お昼"],
+["間","休み時間の（あいだ）に、本を読んだ。","間"],["当","くじで、わたしの番号が（あたった）。","当たった"],
+["毎朝","わたしは、（まいあさ）六時におきる。","毎朝"],["顔","水で（かお）をあらった。","顔"],
+["友","（ともだち）といっしょにあそんだ。","友だち"],["遠","（えんそく）で、どうぶつえんへ行った。","遠足"],
+["紙","（かみ）に、すきな絵をかいた。","紙"],["母","わたしの（はは）は、りょうりがじょうずです。","母"],
+["父","（ちち）といっしょに、こうえんへ行った。","父"],["親","（おや）と子どもで、こうえんをさんぽした。","親"],
+["楽","友だちとあそぶのは、とても（たのしい）。","楽しい"],["外","天気がよいので、（そと）であそんだ。","外"],
+["電","（でんわ）で、おばあちゃんと話した。","電話"],["半","ケーキを（はん）ぶんに分けた。","半"],
+["工","お父さんは、（こうぐ）を使って、いすをなおした。","工具"],["活","学校で、（せいかつ）の学習をした。","生活"],
+["算数","（さんすう）の時間に、九九をれんしゅうした。","算数"],["国語","（こくご）の時間に、お話を読んだ。","国語"],
+["科","（か）がくの本を読んで、ふしぎなことを調べた。","科"],["夜","（よる）になると、空に星が見える。","夜"],
+["午","（ご）ぜん九時に、学校へ行った。","午前"],["兄弟","（あにとおとうと）はなかがいい。","兄と弟"],
+["合","友だちと力を（あわせて）、大きなつくえをはこんだ。","合わせて"],["何","（なに）をしてあそびたいですか。","何"],
+["帰","夕方になったので、家に（かえった）。","帰った"],["時","（とき）がたつのは、はやいものだ。","時"],
+["自","（じぶん）のことは、じぶんでやろう。","自分"],["明","ほしが（あかるく）光っている。","明るく"],
+["交","（こう）つうルールをまもって、道をわたろう。","交"],["角","三（かく）の形をしたつみ木を見つけた。","角"],
+["用画","（がようし）に、すきな絵をかいた。","画用紙"],["番","今日は、わたしがとう（ばん）です。","番"],
+["週","（こんしゅう）は、たくさん本を読もう。","今週"],["里","山の（さと）に、おじいさんがすんでいる。","里"],
+["野原","広い（のはら）に、たくさんの花がさいている。","野原"],["道","この（みち）をまっすぐ進もう。","道"],
+["止","赤しんごうで、車が（とまった）。","止まった"],["西","夕日が（にし）の空にしずんでいく。","西"],
+["寺","山の上に、大きな（おてら）がある。","お寺"],["古","（ふるい）本を大切に読んだ。","古い"],
+["京東","（とうきょう）には、たくさんの人がすんでいる。","東京"],["星","夜空に、たくさんの（ほし）が光っている。","星"],
+["理","（り）ゆうを考えて、はっぴょうした。","理"],["作","お話の（さく）しゃになってみたい。","作しゃ"],
+["秋","（あき）になると、木の葉の色がかわる。","秋"],["米","おいしいお（こめ）をたくさん食べた。","米"],
+["船","大きな（ふね）にのって、海をわたった。","船"],["台","ふみ（だい）にのって、高いところの本をとった。","台"]
+];
+
+// ===== 保存 =====
+function load(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let okK=load("kf_ok"), ngQ=load("kf_wrong").filter(n=>n<Q.length);
+const $=id=>document.getElementById(id);
+
+// ===== 画面 =====
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$(id).classList.add("on");window.scrollTo(0,0)}
+function home(){
+  $("hOk").textContent="○ "+okK.length+" / "+KANJI.length;
+  $("hNg").textContent="まちがい "+ngQ.length;
+  $("hNg2").textContent=ngQ.length?ngQ.length+"もん あるよ":"まちがいは ないよ！すごい！";
+}
+function drawList(){
+  $("lc").textContent="おぼえた："+okK.length+" / "+KANJI.length;
+  $("grid").innerHTML="";
+  KANJI.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="k"+(okK.includes(c)?" done":"");b.textContent=c;
+    b.onclick=()=>{okK=okK.includes(c)?okK.filter(x=>x!==c):okK.concat(c);save("kf_ok",okK);drawList()};
+    $("grid").appendChild(b);
+  });
+}
+
+// ===== ゲーム =====
+let mode="order",queue=[],idx=0,right=0,missed=[],shown=false;let mainLen=0,pending=[],addedRev=false;
+let freshLen=0,last={};try{last=JSON.parse(localStorage.getItem("kf_last"))||{}}catch(e){last={}}
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let stat={};try{stat=JSON.parse(localStorage.getItem("kf_stat"))||{}}catch(e){stat={}}
+function start(m){
+  mode=m;
+  if(m==="wrong"){queue=shuf(ngQ.slice());freshLen=queue.length}else{const all=Q.map((_,i)=>i),dn=all.filter(i=>last[i]===1),fr=all.filter(i=>last[i]!==1);queue=shuf(fr).concat(shuf(dn));freshLen=fr.length}mainLen=queue.length;pending=[];addedRev=false;
+  if(!queue.length){alert("まちがえた問題は ないよ！");show("home");home();return}
+  idx=0;right=0;missed=[];show("play");render();
+}
+function render(){
+  const n=queue[idx],q=Q[n];shown=false;sizeCv();
+  $("qno").textContent="だい "+(n+1)+" もん";
+  const st=stat[n]||[0,0],nt=$("notice");
+  if(idx>=freshLen){nt.innerHTML="前回あっていたけど、もう１ど出しているもんだいだよ♪<br>"+st[0]+"回せいかいできて、"+st[1]+"回まちがっていたもんだいだよ！";nt.className="notice on"}
+  else if(st[1]>0){nt.innerHTML=st[0]+"回せいかいできて、"+st[1]+"回まちがっていたもんだいだよ！<br>こんどは おぼえよう！";nt.className="notice on"}
+  else nt.className="notice";
+  $("qtext").innerHTML=q[1].replace(/（(.*?)）/g,"<u>$1</u>");
+  $("pc").textContent=(idx+1)+"/"+queue.length;
+  $("pb").style.width=(idx/queue.length*100)+"%";
+  
+  $("showBtn").disabled=false;$("okBtn").disabled=true;$("ngBtn").disabled=true;sizeCv();
+}
+const cv=$("cv"),cx=cv.getContext("2d");let drawing=false;
+function sizeCv(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width)return;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx.setTransform(d,0,0,d,0,0);cx.lineCap="round";cx.lineJoin="round";cx.lineWidth=7;cx.strokeStyle=getComputedStyle(document.body).color}
+function pt(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+cv.addEventListener("pointerdown",e=>{e.preventDefault();drawing=true;try{cv.setPointerCapture(e.pointerId)}catch(x){}const[p,q]=pt(e);cx.beginPath();cx.moveTo(p,q);cx.lineTo(p+.01,q);cx.stroke()});
+cv.addEventListener("pointermove",e=>{if(!drawing)return;const[p,q]=pt(e);cx.lineTo(p,q);cx.stroke();cx.beginPath();cx.moveTo(p,q)});
+["pointerup","pointercancel","pointerleave"].forEach(t=>cv.addEventListener(t,()=>{drawing=false}));
+window.addEventListener("resize",()=>{if($("play").classList.contains("on")){const r=cv.getBoundingClientRect();if(Math.abs(r.width*(window.devicePixelRatio||1)-cv.width)>2)sizeCv()}});
+function reveal(){
+  if(shown)return;shown=true;const u=$("qtext").querySelector("u");if(u){u.textContent=Q[queue[idx]][2];u.classList.add("rev")}
+  
+  $("showBtn").disabled=true;$("okBtn").disabled=false;$("ngBtn").disabled=false;
+}
+function judge(ok){
+  const n=queue[idx],ks=Q[n][0].split(""),rv=idx>=mainLen;
+  if(!stat[n])stat[n]=[0,0];stat[n][ok?0:1]++;try{localStorage.setItem("kf_stat",JSON.stringify(stat))}catch(e){}last[n]=ok?1:0;try{localStorage.setItem("kf_last",JSON.stringify(last))}catch(e){}
+  if(ok){
+    right++;ngQ=ngQ.filter(x=>x!==n);if(mode==="order"&&idx<freshLen)pending.push(n);
+    ks.forEach(c=>{if(!okK.includes(c))okK.push(c)});
+    beep(true);confetti(10);
+  }else{
+    if(!ngQ.includes(n))ngQ.push(n);
+    missed.push(n);
+    okK=okK.filter(c=>!ks.includes(c));
+    beep(false);
+  }
+  save("kf_ok",okK);save("kf_wrong",ngQ);
+  idx++;
+  if(idx>=queue.length&&!addedRev&&pending.length){addedRev=true;queue=queue.concat(shuf(pending))}
+  if(idx>=queue.length)finish();else render();
+}
+function finish(){
+  const t=queue.length,rate=Math.round(right/t*100);
+  $("rm").textContent=rate===100?"👑":rate>=70?"🎉":"🌱";
+  $("rt").textContent=rate===100?"ぜんぶ あってたよ！すごい！":rate>=70?"よくがんばったね！":"れんしゅうして もっと のびるよ！";
+  $("rs").innerHTML="もんだい "+t+"もん<br>⭕ あってた："+right+"もん　🔁 もういちど："+missed.length+"もん<br>おぼえたかん字：○ "+okK.length+" / "+KANJI.length;
+  $("rng").innerHTML=missed.length?'<p>もういちど れんしゅうしよう</p><div class="ngl">'+missed.map(n=>"<span>"+Q[n][2]+"</span>").join("")+"</div>":"";
+  if(rate===100)confetti(40);
+  show("result");
+}
+
+// ===== 演出 =====
+let ac=null;
+function beep(good){
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const notes=good?[660,880]:[440,392];
+    notes.forEach((f,i)=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type="sine";o.frequency.value=f;o.connect(g);g.connect(ac.destination);
+      const t=ac.currentTime+i*0.12;
+      g.gain.setValueAtTime(0.15,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.2);
+      o.start(t);o.stop(t+0.22);
+    });
+  }catch(e){}
+}
+function confetti(n){
+  const fx=$("fx"),e=["⭐","🌸","✨","🎈","🍀"];
+  for(let i=0;i<n;i++){
+    const b=document.createElement("b");b.textContent=e[i%e.length];
+    b.style.left=Math.random()*100+"%";b.style.animationDelay=Math.random()*.4+"s";
+    fx.appendChild(b);setTimeout(()=>b.remove(),2200);
+  }
+}
+home();
+</script>
+</body>
+</html>
