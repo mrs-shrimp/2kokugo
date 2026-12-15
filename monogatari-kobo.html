@@ -38,7 +38,7 @@ button:disabled{opacity:.4}
 #page{position:relative;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.3);overflow:hidden;touch-action:none}
 .obj{position:absolute;color:#000;line-height:1.5;white-space:pre-wrap;word-break:break-all;line-break:anywhere;padding:2px;touch-action:none;cursor:move;user-select:none;-webkit-user-select:none}
 .obj.sel{outline:2px dashed var(--accent)}
-.obj.edit{cursor:text;user-select:text;-webkit-user-select:text;outline:2px solid var(--accent)}
+.obj.edit{touch-action:auto;cursor:text;user-select:text;-webkit-user-select:text;outline:2px solid var(--accent)}
 .h{position:absolute;width:22px;height:22px;background:var(--accent);border:2px solid #fff;border-radius:50%}
 .h[data-c=nw]{left:-11px;top:-11px;cursor:nwse-resize}.h[data-c=ne]{right:-11px;top:-11px;cursor:nesw-resize}
 .h[data-c=sw]{left:-11px;bottom:-11px;cursor:nesw-resize}.h[data-c=se]{right:-11px;bottom:-11px;cursor:nwse-resize}
@@ -78,7 +78,7 @@ button:disabled{opacity:.4}
     <div id="stage"><div id="page"></div></div>
     <div id="props"><div id="noSel">ぶんしょうをクリックすると、ここで大きさや色を変えられます。</div>
       <div id="selUI" class="hide">
-<div class="tx"><label>文字の大きさ：<span id="sz"></span>pt</label><input type="range" id="size" min="10" max="48">
+<div class="tx"><button id="editTx" class="main" style="width:100%">✏️ 文字をなおす</button><label>文字の大きさ：<span id="sz"></span>pt</label><input type="range" id="size" min="10" max="48">
 <label>文字の色</label><input type="color" id="color"><label>書き方</label><button id="wm" style="width:100%"></button><label>行間：<span id="lsv"></span></label><input type="range" id="ls" min="1" max="3" step="0.1"><label>そろえる</label>
 <div class="seg"><button data-a="left">左</button><button data-a="center">中</button><button data-a="right">右</button></div></div>
 <div class="im hide"><label>かたむき</label><input type="range" id="rot" min="0" max="360">
@@ -141,7 +141,7 @@ addEventListener('keydown',e=>{if(editing||!$('view').classList.contains('hide')
 // ---------- render ----------
 function fit(){const s=$('stage'),w=s.clientWidth-24,h=s.clientHeight-24;scale=Math.max(.1,Math.min(w/PW,h/PH));
   const p=$('page');p.style.width=PW*scale+'px';p.style.height=PH*scale+'px'}
-addEventListener('resize',()=>{if(book){fit();render()}});
+addEventListener('resize',()=>{if(book&&!editing){fit();render()}});
 function render(){
   const p=$('page');p.innerHTML='';
   pg().objects.slice().sort((a,b)=>a.z-b.z).forEach(o=>p.appendChild(el(o)));
@@ -172,9 +172,10 @@ function startDrag(e,o){
     if(!moved&&Math.hypot(dx,dy)<3)return;if(!moved){push();moved=true}
     o.x=Math.max(0,Math.min(PW-30,ox+dx));o.y=Math.max(0,Math.min(PH-30,oy+dy));
     const n=document.querySelector('.obj.sel');if(n){n.style.left=o.x*scale+'px';n.style.top=o.y*scale+'px'}};
-  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(!moved&&o.type!=='img'){const n=Date.now();if(lastTap.id===o.id&&n-lastTap.t<450){lastTap={id:0,t:0};const d=document.querySelector('.obj.sel');if(d)startEdit(d,o)}else lastTap={id:o.id,t:n}}};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);
 }
+let lastTap={id:0,t:0};
 function startResize(e,o,c){
   push();const sx=e.clientX,sy=e.clientY,{x,y,w,h,size}=o;
   const mv=ev=>{const dx=(ev.clientX-sx)/scale,dy=(ev.clientY-sy)/scale;
@@ -187,7 +188,7 @@ function startResize(e,o,c){
   addEventListener('pointermove',mv);addEventListener('pointerup',up);
 }
 function startEdit(d,o){
-  editing=true;d.classList.add('edit');if(o.vert)d.textContent=o.text;d.contentEditable='plaintext-only';
+  editing=true;d.classList.add('edit');if(o.vert)d.textContent=o.text;try{d.contentEditable='plaintext-only'}catch(e){}
   if(d.contentEditable!=='plaintext-only')d.contentEditable='true';
   d.querySelectorAll('.h').forEach(h=>h.remove());d.focus();
   const end=()=>{if(!editing)return;editing=false;const t=d.innerText.replace(/\n$/,'');
@@ -204,9 +205,10 @@ $('color').onchange=()=>{$('color')._p=0};
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const o=sel();if(!o)return;push();o.align=b.dataset.a;render()});
 function del(){const o=sel();if(!o)return;push();const a=pg().objects;a.splice(a.indexOf(o),1);selId=null;render()}
 $('del').onclick=del;
+$('editTx').onclick=()=>{const o=sel(),d=document.querySelector('.obj.sel');if(o&&d&&o.type!=='img'){startEdit(d,o);getSelection().selectAllChildren(d);getSelection().collapseToEnd()}};
 $('dup').onclick=()=>{const o=sel();if(!o)return;push();const n=JSON.parse(JSON.stringify(o));n.id=uid++;n.x=Math.min(PW-60,o.x+30);n.y=Math.min(PH-60,o.y+30);n.z=Math.max(...pg().objects.map(x=>x.z))+1;pg().objects.push(n);selId=n.id;render()};
 // ---------- bottom ----------
-$('addText').onclick=()=>{push();const o=mk();o.z=pg().objects.length?Math.max(...pg().objects.map(x=>x.z))+1:1;pg().objects.push(o);selId=o.id;render()};
+$('addText').onclick=()=>{push();const o=mk();o.z=pg().objects.length?Math.max(...pg().objects.map(x=>x.z))+1:1;pg().objects.push(o);selId=o.id;render();const nd=document.querySelector('.obj.sel');if(nd){startEdit(nd,o);getSelection().selectAllChildren(nd)}};
 $('addPage').onclick=()=>{if(book.pages.length>=30){alert('ページは30ページまでです');return}push();book.pages.splice(Math.max(cur,0)+1,0,{objects:[]});cur=Math.max(cur,0)+1;selId=null;render()};
 $('cover').onclick=()=>{cur=-1;selId=null;render()};
 // ---------- IndexedDB ----------
