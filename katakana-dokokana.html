@@ -100,8 +100,8 @@ header{display:flex;align-items:center;justify-content:center;gap:12px;margin-bo
 
 
 header{justify-content:space-between;position:relative;min-height:54px;gap:10px}
-.global-coins{position:fixed;top:14px;right:max(14px,calc((100vw - 900px)/2 + 26px));z-index:1000;flex:0 0 auto;background:#fff4c9;border:2px solid #ffe39a;color:#87621c;border-radius:999px;padding:9px 15px;font-size:15px;font-weight:1000;box-shadow:0 3px 8px rgba(130,100,40,.10);white-space:nowrap}
-@media(max-width:560px){header{gap:6px;padding-right:104px}.global-coins{top:10px;right:10px;font-size:12px;padding:7px 9px}.logo{font-size:23px}.logo span{padding:2px 7px}}
+.global-coins{position:static;z-index:auto;flex:0 0 auto;background:#fff4c9;border:2px solid #ffe39a;color:#87621c;border-radius:999px;padding:9px 15px;font-size:15px;font-weight:1000;box-shadow:0 3px 8px rgba(130,100,40,.10);white-space:nowrap}
+@media(max-width:560px){header{gap:6px;padding-right:0}.global-coins{font-size:12px;padding:7px 9px}.logo{font-size:23px}.logo span{padding:2px 7px}}
 
 </style>
 </head>
@@ -123,14 +123,14 @@ header{justify-content:space-between;position:relative;min-height:54px;gap:10px}
 </section>
 
 <section class="panel hidden" id="shop">
- <div class="shop-head"><div><h2 style="margin:0;color:#8175bd">🛍️ ショップ</h2><div class="hint" style="text-align:left;margin:5px 0 0">コインをつかって、ケーキのかざりを買おう。</div></div><div class="coin-balance" id="shopCoins">🪙 0コイン</div></div>
+ <div class="shop-head"><div><h2 style="margin:0;color:#8175bd">🛍️ ショップ</h2><div class="hint" style="text-align:left;margin:5px 0 0">コインをつかって、ケーキのかざりを買おう。</div></div></div>
  <div class="shop-message" id="shopMessage" aria-live="polite"></div>
  <div class="shop-grid" id="shopGrid"></div>
  <div class="actions"><button class="secondary backHomeBtn">ホームへ</button><button class="primary" id="goCakeFromShop">ケーキを見る</button></div>
 </section>
 
 <section class="panel hidden" id="cake">
- <div class="cake-head"><div><h2 style="margin:0;color:#8175bd">🍰 ケーキを見る</h2><div class="hint" style="text-align:left;margin:5px 0 0">かざりをえらんで、ケーキの上をタップしよう。</div></div><div class="coin-balance" id="cakeCoins">🪙 0コイン</div></div>
+ <div class="cake-head"><div><h2 style="margin:0;color:#8175bd">🍰 ケーキを見る</h2><div class="hint" style="text-align:left;margin:5px 0 0">かざりをえらんで、ケーキの上をタップしよう。</div></div></div>
  <div class="cake-stage-wrap"><div class="cake-stage" id="cakeStage" aria-label="ケーキのかざりつけエリア"><img class="cake-base" src="https://mrs-shrimp.github.io/2kokugo/image/cake/cake.png" alt="ケーキ"></div></div>
  <div class="cake-tools"><label for="decorationSize">かざりの大きさ</label><input id="decorationSize" type="range" min="5" max="25" value="13"><button class="secondary" id="removeDecoration" disabled>えらんだかざりをけす</button><button class="secondary" id="clearCake">ぜんぶはずす</button></div>
  <div class="cake-tip" id="cakeTip">下からかざりをえらび、ケーキの上の置きたい場所をタップしてね。</div>
@@ -295,8 +295,7 @@ function updateScore(){
  refreshBalancesIfReady();
 }
 function refreshBalancesIfReady(){
- if($("shopCoins")) $("shopCoins").textContent=`🪙 ${coins}コイン`;
- if($("cakeCoins")) $("cakeCoins").textContent=`🪙 ${coins}コイン`;
+ // コイン表示はヘッダー右上の1か所にまとめる。
 }
 function awardCoin(){
  streak++;
@@ -545,8 +544,8 @@ const DECORATIONS=[
 let pendingDecoration=null, selectedDecoration=null, decorationSize=13, dragDecoration=null;
 function assetUrl(file){return CAKE_ASSET_BASE+file}
 function refreshBalances(){
- $("shopCoins").textContent=`🪙 ${coins}コイン`;
- $("cakeCoins").textContent=`🪙 ${coins}コイン`;
+ // コイン表示はヘッダー右上の1か所のみ。
+ if($("coinTop")) $("coinTop").textContent=`🪙 ${coins}コイン`;
 }
 function renderShop(){
  refreshBalances();
@@ -622,10 +621,20 @@ $("cakeStage").addEventListener("click",ev=>{
  const x=Math.max(3,Math.min(97,(ev.clientX-rect.left)/rect.width*100));
  const y=Math.max(3,Math.min(97,(ev.clientY-rect.top)/rect.height*100));
  const uid="d"+Date.now()+Math.random().toString(16).slice(2,7);
- cakeDecorations.push({uid,id:item.id,x,y,size:decorationSize});selectedDecoration=uid;pendingDecoration=null;
+ cakeDecorations.push({uid,id:item.id,x,y,size:decorationSize});selectedDecoration=null;pendingDecoration=null;
  ownedCounts[item.id]=itemCount(item.id)-1;
  saveGameData();renderInventory();renderCakeDecorations();
- $("removeDecoration").disabled=false;$("cakeTip").textContent="かざりをドラッグすると場所をかえられるよ。";
+ $("removeDecoration").disabled=true;$("cakeTip").textContent="かざりをドラッグすると場所をかえられるよ。";
+});
+$("cake").addEventListener("click",ev=>{
+ const t=ev.target;
+ if(t.closest(".inventory-item") || t.closest(".cake-decoration") ||
+    t.closest("#cakeStage") || t.closest(".cake-tools")) return;
+ if(pendingDecoration!==null || selectedDecoration!==null){
+  pendingDecoration=null;selectedDecoration=null;
+  $("removeDecoration").disabled=true;
+  renderInventory();renderCakeDecorations();
+ }
 });
 $("decorationSize").addEventListener("input",ev=>{
  decorationSize=Number(ev.target.value);
