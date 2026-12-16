@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff2f8">
+<title>カタカナドコカナ？</title>
+<style>
+:root{--ink:#38445d;--blue:#7d9fe8;--pale:#f0eaff;--yellow:#fff2bf;--green:#dff5e8;--red:#c45d75;--line:#e8dff0;--pink:#ffdce8;--lav:#e9e1ff;--mint:#dcf5ec;--peach:#ffe7d6}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#fff1f6 0%,#f1efff 48%,#edfbf5 100%);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;min-height:100vh}
+button{font:inherit;touch-action:manipulation;cursor:pointer}
+.app{width:min(900px,100%);margin:auto;padding:clamp(12px,3vw,26px);padding-bottom:28px}
+header{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:16px}
+.logo{font-size:clamp(25px,5.5vw,40px);font-weight:1000;letter-spacing:.04em;color:#6d75bd;text-align:center;text-shadow:0 2px 0 #fff}
+.logo span{display:inline-block;background:linear-gradient(120deg,#ffe1eb,#e9e2ff);border:2px solid #fff;border-radius:16px;padding:3px 12px;transform:rotate(-2deg);color:#8b70b8}
+.pill{background:white;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:14px;font-weight:700}
+.panel{background:rgba(255,255,255,.94);border:2px solid #fff;border-radius:26px;padding:clamp(16px,3vw,28px);box-shadow:0 8px 0 rgba(145,126,184,.10),0 14px 35px rgba(133,115,166,.08)}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.stage{font-weight:900;color:#7d79c5;font-size:17px}
+.progress-wrap{height:12px;background:#f0eaf7;border-radius:99px;overflow:hidden;flex:1;min-width:100px}
+.progress{height:100%;width:0;background:linear-gradient(90deg,#f5aeca,#a9a4ed,#91d9bf);border-radius:99px;transition:width .25s}
+.counter{font-size:14px;font-weight:800;white-space:nowrap}
+.instruction{text-align:center;font-size:clamp(16px,3vw,19px);font-weight:700;margin:8px 0 18px}
+.sentence{font-size:clamp(24px,5.3vw,38px);line-height:2.05;text-align:center;font-weight:800;letter-spacing:.015em;padding:14px 8px;min-height:116px;overflow-wrap:anywhere}
+.char{display:inline-block;border:0;border-bottom:3px solid transparent;border-radius:7px;background:transparent;color:inherit;padding:0 1px;margin:0;font-weight:900;vertical-align:baseline;min-width:.65em}.char:hover{background:#f8edf8}.char.target{cursor:pointer}.char.selected{background:#eee7ff;border-bottom-color:#9a8be0}.char.done{background:#e4f7ed;color:#267451;border-bottom-color:#77c9a0;animation:pop .22s ease}.char.not-target{background:#fff0e9;border-bottom-color:#e7a17c}
+.word:focus-visible,.choice:focus-visible,button:focus-visible{outline:4px solid #b7a8f2;outline-offset:3px}
+.word.done{border-bottom-color:#77c9a0;background:#e4f7ed;color:#267451;animation:pop .28s ease}
+.word.selected{background:#eee7ff;border-bottom-color:#9a8be0}
+.plain{display:inline}
+.hint{text-align:center;color:#7d7894;font-size:14px;min-height:24px;margin:2px 0 12px}
+.choice-area{border-top:1px dashed var(--line);padding-top:18px;margin-top:8px}
+.choice-title{text-align:center;font-weight:900;margin-bottom:12px;font-size:17px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:560px;margin:0 auto}
+.choice{border:2px solid #e3daf1;background:#f8f5ff;border-radius:17px;min-height:60px;padding:10px;font-size:clamp(22px,4vw,28px);font-weight:900;color:#746db5}
+.choice:active{transform:translateY(1px)}
+.choice.correct{background:var(--green);border-color:#82cba6;color:#246442}
+.choice.wrong{background:#fff0f2;border-color:#e7a3b3;color:#a53d58;animation:shake .25s}
+.feedback{min-height:32px;text-align:center;font-weight:900;font-size:18px;margin-top:12px}
+.feedback.good{color:#268354}.feedback.bad{color:var(--red)}
+.coin-pop{display:inline-block;margin-left:7px;color:#a87500;font-size:16px;animation:pop .3s ease}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.primary,.secondary{border:0;border-radius:999px;padding:13px 22px;font-weight:900;min-height:50px}
+.primary{background:linear-gradient(135deg,#f2aeca,#a99be9);color:#fff;box-shadow:0 4px 0 #9285cb}
+.primary:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.secondary{background:#f1edfa;color:#706b9a;border:1px solid #e3daf1}
+.hidden{display:none!important}
+.stage-select{display:none}
+.home-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;max-width:700px;margin:24px auto 8px}
+.home-menu button{border:2px solid #fff;border-radius:22px;min-height:112px;padding:16px 10px;font-size:clamp(17px,3vw,22px);font-weight:1000;color:#665f9c;box-shadow:0 5px 0 rgba(139,120,175,.12);transition:transform .15s}
+.home-menu button:active{transform:translateY(2px)}
+.menu-challenge{background:linear-gradient(145deg,#ffe2ed,#ffd4e3)}
+.menu-shop{background:linear-gradient(145deg,#fff1c9,#ffe6b5)}
+.menu-cake{background:linear-gradient(145deg,#e4e0ff,#dcd5ff)}
+.menu-icon{display:block;font-size:34px;margin-bottom:6px}
+.intro{text-align:center;padding:18px 8px 4px}
+.intro h1{font-size:clamp(27px,6vw,42px);color:#8175bd;margin:8px 0}
+.intro p{line-height:1.8;margin:8px auto;max-width:600px}
+.result{text-align:center;padding:25px 8px}
+.result .big{font-size:clamp(34px,8vw,54px);font-weight:1000;color:#8175bd}
+.result p{font-size:18px;line-height:1.7;white-space:pre-line}
+.note{background:#f6f2fc;border-radius:13px;padding:12px 14px;font-size:13px;line-height:1.65;color:#77718f;margin-top:16px}
+.placeholder{text-align:center;padding:36px 12px}
+.placeholder h2{font-size:clamp(27px,6vw,36px);color:#8175bd;margin:8px 0 14px}
+.placeholder p{line-height:1.8;color:#77718f}
+@keyframes pop{50%{transform:scale(1.13)}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media(max-width:560px){.app{padding:10px}.panel{border-radius:20px;padding:14px}.sentence{line-height:1.9;min-height:100px}.choice{min-height:56px}.home-menu{grid-template-columns:1fr;max-width:330px}.home-menu button{min-height:84px}.menu-icon{display:inline-block;margin:0 8px 0 0;font-size:26px;vertical-align:middle}.logo{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@keyframes pop{50%{transform:scale(1.13)}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media(max-width:480px){.app{padding:10px}.panel{border-radius:17px;padding:14px}.sentence{line-height:1.9;min-height:100px}.choice{min-height:56px}.logo{font-size:23px}.pill{font-size:12px;padding:7px 10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Cake shop and decorating */
+.shop-head,.cake-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.coin-balance{background:#fff4c9;border:2px solid #ffe39a;color:#87621c;border-radius:999px;padding:9px 16px;font-weight:1000}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px}
+.shop-card{background:#fff;border:2px solid #eee5f5;border-radius:19px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px;box-shadow:0 4px 0 rgba(139,120,175,.08)}
+.shop-card img{width:100%;height:92px;object-fit:contain}
+.shop-name{font-weight:900;color:#625d91}
+.shop-price{font-weight:900;color:#a87519}
+.shop-card button{border:0;border-radius:999px;background:linear-gradient(120deg,#f4c5d8,#d8d0ff);color:#62558e;font-weight:900;padding:9px 14px;width:100%}
+.shop-card button:disabled{background:#e9e7ed;color:#898596;cursor:default}
+.shop-message{min-height:25px;text-align:center;font-weight:800;color:#7c70b5;margin:10px 0}
+.cake-stage-wrap{display:flex;justify-content:center;margin:10px auto 18px}
+.cake-stage{position:relative;width:min(100%,540px);aspect-ratio:1.25/1;background:linear-gradient(145deg,#fff9fc,#f5f0ff);border:2px dashed #e8d9ef;border-radius:24px;overflow:hidden;touch-action:pan-y}
+.cake-base{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+.cake-decoration{position:absolute;transform:translate(-50%,-50%);width:13%;max-width:100px;min-width:28px;object-fit:contain;cursor:grab;touch-action:none;user-select:none;filter:drop-shadow(0 2px 2px rgba(80,60,80,.15))}
+.cake-decoration.selected{outline:2px dashed #8d7dd0;outline-offset:2px;border-radius:8px}
+.cake-inventory{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:9px}
+.inventory-item{background:#fff;border:2px solid #eee5f5;border-radius:15px;padding:8px 6px;text-align:center;color:#665f9c;font-weight:800}
+.inventory-item img{display:block;width:100%;height:65px;object-fit:contain;margin-bottom:4px}
+.inventory-item.active{border-color:#a99be9;background:#f4f0ff}
+.cake-tools{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.cake-tools label{font-size:14px;font-weight:800;color:#77718f}
+.cake-tools input{width:130px;accent-color:#a99be9}
+.cake-tip{text-align:center;font-size:14px;color:#77718f;line-height:1.7}
+@media(max-width:560px){.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-card img{height:78px}.cake-stage{border-radius:17px}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">カタカナ <span>ドコカナ？</span></div></header>
+
+<section class="panel" id="home">
+ <div class="intro">
+  <div style="font-size:52px" aria-hidden="true">🔎</div>
+  <h1>カタカナ、どこかな？</h1>
+  <p>文の中からカタカナで書く言葉を見つけよう。<br>文字を一つずつタップして、正しいカタカナを選んでね。</p>
+ </div>
+ <div class="home-menu">
+  <button class="menu-challenge" id="allBtn"><span class="menu-icon">✏️</span>チャレンジ</button>
+  <button class="menu-shop" id="shopBtn"><span class="menu-icon">🛍️</span>ショップ</button>
+  <button class="menu-cake" id="cakeBtn"><span class="menu-icon">🍰</span>ケーキを見る</button>
+ </div>
+</section>
+
+<section class="panel hidden" id="shop">
+ <div class="shop-head"><div><h2 style="margin:0;color:#8175bd">🛍️ ショップ</h2><div class="hint" style="text-align:left;margin:5px 0 0">コインをつかって、ケーキのかざりを買おう。</div></div><div class="coin-balance" id="shopCoins">🪙 0コイン</div></div>
+ <div class="shop-message" id="shopMessage" aria-live="polite"></div>
+ <div class="shop-grid" id="shopGrid"></div>
+ <div class="actions"><button class="secondary backHomeBtn">ホームへ</button><button class="primary" id="goCakeFromShop">ケーキを見る</button></div>
+</section>
+
+<section class="panel hidden" id="cake">
+ <div class="cake-head"><div><h2 style="margin:0;color:#8175bd">🍰 ケーキを見る</h2><div class="hint" style="text-align:left;margin:5px 0 0">かざりをえらんで、ケーキの上をタップしよう。</div></div><div class="coin-balance" id="cakeCoins">🪙 0コイン</div></div>
+ <div class="cake-stage-wrap"><div class="cake-stage" id="cakeStage" aria-label="ケーキのかざりつけエリア"><img class="cake-base" src="https://mrs-shrimp.github.io/2kokugo/image/cake/cake.png" alt="ケーキ"></div></div>
+ <div class="cake-tools"><label for="decorationSize">かざりの大きさ</label><input id="decorationSize" type="range" min="5" max="25" value="13"><button class="secondary" id="removeDecoration" disabled>えらんだかざりをけす</button><button class="secondary" id="clearCake">ぜんぶはずす</button></div>
+ <div class="cake-tip" id="cakeTip">下からかざりをえらび、ケーキの上の置きたい場所をタップしてね。</div>
+ <h3 style="color:#8175bd;margin:18px 0 10px">もっているかざり</h3>
+ <div class="cake-inventory" id="cakeInventory"></div>
+ <div class="actions"><button class="secondary backHomeBtn">ホームへ</button><button class="primary" id="goShopFromCake">ショップへ</button></div>
+</section>
+
+<section class="panel hidden" id="game">
+ <div class="topline"><div class="stage" id="stageName"></div><div class="progress-wrap"><div class="progress" id="progress"></div></div><div class="counter" id="counter"></div></div><div class="hint" id="turnInfo" style="font-weight:900;color:#315da8">1ターン 1 / 5問</div>
+ <div class="instruction">文を読んで、カタカナに直す文字を一つずつタップしよう。</div>
+ <div class="sentence" id="sentence" aria-live="polite"></div>
+ <div class="hint" id="hint">文の中の文字を一つずつタップしてみよう。</div>
+ <div class="choice-area hidden" id="choiceArea">
+  <div class="choice-title" id="choiceTitle">正しいカタカナはどれかな？</div>
+  <div class="choices" id="choices"></div>
+ </div>
+ <div class="feedback" id="feedback" aria-live="polite"></div>
+ <div class="actions"><button class="secondary" id="backBtn">ステージ選択へ</button><button class="primary hidden" id="nextBtn">つぎへ</button></div>
+</section>
+
+<section class="panel hidden" id="turnResult">
+ <div class="result">
+  <div style="font-size:48px">🪙</div><div class="big" style="font-size:clamp(30px,7vw,44px)">チャレンジ おわり！</div>
+  <p id="turnResultText"></p>
+  <div class="actions"><button class="primary" id="nextTurnBtn">つぎへ</button><button class="secondary" id="turnHomeBtn">ステージ選択へ</button></div>
+ </div>
+</section>
+
+<section class="panel hidden" id="result">
+ <div class="result">
+  <div style="font-size:48px">🏅</div><div class="big">クリア！</div>
+  <p id="resultText"></p>
+  <div class="actions"><button class="primary" id="retryBtn">もう一度ちょうせん</button><button class="secondary" id="homeBtn">ステージ選択へ</button></div>
+ </div>
+</section>
+</div>
+<script>
+// 問題データ：text内の {w} がタップできる対象語。answersに正しい表記と誤答を設定。
+const STAGES = [
+ {name:"ステージ1：外国から来た言葉",desc:"外来語を見つけよう",items:[
+  {text:"たん生日に、いちごの{w}を食べました。",targets:[{id:"w",from:"けえき",answer:"ケーキ",choices:["ケーキ","ケイキ","ケエキ","ケーギ"]}]},
+  {text:"あかい{w}で、キャッチボールをしました。",targets:[{id:"w",from:"ぼおる",answer:"ボール",choices:["ボール","ボウル","ボールー","ボオル"]}]},
+  {text:"あさごはんに、たまごと{w}を食べました。",targets:[{id:"w",from:"ぱん",answer:"パン",choices:["パン","ハン","パソ","パンー"]}]},
+  {text:"へやの{w}で、どうぶつの番組を見ました。",targets:[{id:"w",from:"てれび",answer:"テレビ",choices:["テレビ","テレピ","テレヒ","テレービ"]}]},
+  {text:"さむい日に、あたたかい{w}をのみました。",targets:[{id:"w",from:"すうぷ",answer:"スープ",choices:["スープ","スウプ","スーブ","スープー"]}]},
+  {text:"おひるに、みそあじの{w}を食べました。",targets:[{id:"w",from:"らあめん",answer:"ラーメン",choices:["ラーメン","ラーメソ","ラアメン","ラーメーン"]}]},
+  {text:"えきまで{w}にのって行きました。",targets:[{id:"w",from:"たくしい",answer:"タクシー",choices:["タクシー","タクツー","タクソー","タクンー"]}]},
+  {text:"クリスマスに、へやへ{w}をかざりました。",targets:[{id:"w",from:"くりすますつりい",answer:"クリスマスツリー",choices:["クリスマスツリー","クリスマスツリーイ","クリスマスシリー","クリスマスツソー"]}]},
+  {text:"おとうさんは、{w}でしごとの文書を作ります。",targets:[{id:"w",from:"ぱそこん",answer:"パソコン",choices:["パソコン","パソゴン","パソコンー","パソコソ"]}]},
+  {text:"日曜日に、{w}をやいて食べました。",targets:[{id:"w",from:"ほっとけえき",answer:"ホットケーキ",choices:["ホットケーキ","ホットケイキ","ホットケエキ","ホットゲーキ"]}]},
+  {text:"コーヒーに{w}を入れてのみました。",targets:[{id:"w",from:"みるく",answer:"ミルク",choices:["ミルク","ミルグ","ミルケ","ミルーク"]}]},
+  {text:"すっぱい{w}をしぼって、ジュースにしました。",targets:[{id:"w",from:"れもん",answer:"レモン",choices:["レモン","レモソ","レモノ","レーモン"]}]},
+  {text:"冬に、こおりの上で{w}をしました。",targets:[{id:"w",from:"すけえと",answer:"スケート",choices:["スケート","スケエト","スケートー","スケード"]}]},
+  {text:"あまい{w}をむいて食べました。",targets:[{id:"w",from:"おれんじ",answer:"オレンジ",choices:["オレンジ","オレンシ","オレソジ","オレンジー"]}]},
+  {text:"りょこうの思い出を{w}でとりました。",targets:[{id:"w",from:"かめら",answer:"カメラ",choices:["カメラ","カメナ","カメラア","ガメラ"]}]}
+,
+  {"text":"朝、{w}でニュースを聞きました。","targets":[{"id":"w","from":"らじお","answer":"ラジオ"}]},
+  {"text":"あつい日に、つめたい{w}をのみました。","targets":[{"id":"w","from":"じゅうす","answer":"ジュース"}]},
+  {"text":"おやつに、つめたい{w}を食べました。","targets":[{"id":"w","from":"あいす","answer":"アイス"}]},
+  {"text":"お店で{w}を一つ買いました。","targets":[{"id":"w","from":"はんばあがあ","answer":"ハンバーガー"}]},
+  {"text":"今日の夕ごはんは、やさいたっぷりの{w}です。","targets":[{"id":"w","from":"かれえ","answer":"カレー"}]},
+  {"text":"チーズがたっぷりのった{w}を食べました。","targets":[{"id":"w","from":"ぴざ","answer":"ピザ"}]},
+  {"text":"たまごをはさんだ{w}をおべん当に入れました。","targets":[{"id":"w","from":"さんどいっち","answer":"サンドイッチ"}]},
+  {"text":"先生の話を{w}に書きました。","targets":[{"id":"w","from":"のうと","answer":"ノート"}]},
+  {"text":"あおい{w}で名前を書きました。","targets":[{"id":"w","from":"ぺん","answer":"ペン"}]},
+  {"text":"一年生は、あたらしい{w}をせおっています。","targets":[{"id":"w","from":"らんどせる","answer":"ランドセル"}]},
+  {"text":"学校の前から{w}にのりました。","targets":[{"id":"w","from":"ばす","answer":"バス"}]},
+  {"text":"大きな{w}がにもつをはこんでいます。","targets":[{"id":"w","from":"とらっく","answer":"トラック"}]},
+  {"text":"{w}にのって、五かいまで行きました。","targets":[{"id":"w","from":"えれべうたう","answer":"エレベーター"}]},
+  {"text":"お母さんと{w}へ買いものに行きました。","targets":[{"id":"w","from":"すうぱう","answer":"スーパー"}]},
+  {"text":"家の近くの{w}で、おにぎりを買いました。","targets":[{"id":"w","from":"こんびに","answer":"コンビニ"}]},
+  {"text":"りょこうでは、海の近くの{w}にとまりました。","targets":[{"id":"w","from":"ほてる","answer":"ホテル"}]},
+  {"text":"家ぞくで{w}に行って、夕ごはんを食べました。","targets":[{"id":"w","from":"れすとらん","answer":"レストラン"}]},
+  {"text":"お父さんは{w}でしゃしんをとりました。","targets":[{"id":"w","from":"すまあとふぉん","answer":"スマートフォン"}]},
+  {"text":"食べる前に、{w}の上をきれいにしました。","targets":[{"id":"w","from":"てえぶる","answer":"テーブル"}]},
+  {"text":"ねる時間になったので、{w}に入りました。","targets":[{"id":"w","from":"べっど","answer":"ベッド"}]},
+  {"text":"白い{w}をきて、学校へ行きました。","targets":[{"id":"w","from":"しゃつ","answer":"シャツ"}]},
+  {"text":"青い{w}をはいて、公園で遊びました。","targets":[{"id":"w","from":"ずぼん","answer":"ズボン"}]},
+  {"text":"花のもようの{w}をはきました。","targets":[{"id":"w","from":"すかあと","answer":"スカート"}]},
+  {"text":"せきが出るので、{w}をつけました。","targets":[{"id":"w","from":"ますく","answer":"マスク"}]},
+  {"text":"水とうを{w}に入れて、遠足に行きました。","targets":[{"id":"w","from":"りゅっく","answer":"リュック"}]},
+  {"text":"夏になったら、学校の{w}でおよぎます。","targets":[{"id":"w","from":"ぷうる","answer":"プール"}]},
+  {"text":"休み時間に、友だちと{w}をしました。","targets":[{"id":"w","from":"さっかう","answer":"サッカー"}]},
+  {"text":"ラケットをつかって、{w}をしました。","targets":[{"id":"w","from":"てにす","answer":"テニス"}]},
+  {"text":"時間を決めて、家で{w}をしました。","targets":[{"id":"w","from":"げうむ","answer":"ゲーム"}]},
+  {"text":"日曜日に、おもしろい{w}を見ました。","targets":[{"id":"w","from":"あにめ","answer":"アニメ"}]},
+  {"text":"つくえの前に{w}をかけました。","targets":[{"id":"w","from":"かれんだう","answer":"カレンダー"}]},
+  {"text":"たん生日に、友だちから{w}をもらいました。","targets":[{"id":"w","from":"ぷれぜんと","answer":"プレゼント"}]},
+  {"text":"手をあらったあと、{w}でふきました。","targets":[{"id":"w","from":"はんかち","answer":"ハンカチ"}]}
+ ]},
+ {name:"ステージ2：外国の国・土地の名前",desc:"外国の名前を見つけよう",items:[
+  {text:"夏休みに、{w}へ行ってみたいです。",targets:[{id:"w",from:"あめりか",answer:"アメリカ",choices:["アメリカ","アメりカ","アメリ力","アメニカ"]}]},
+  {text:"{w}のパンやおかしは、どんな味かな。",targets:[{id:"w",from:"ふらんす",answer:"フランス",choices:["フランス","フランズ","フランヌ","フランース"]}]},
+  {text:"{w}には、ぞうやトラがくらしています。",targets:[{id:"w",from:"いんど",answer:"インド",choices:["インド","イン卜","イソド","インード"]}]},
+  {text:"イギリスの大きな町、{w}を地図で見つけました。",targets:[{id:"w",from:"ろんどん",answer:"ロンドン",choices:["ロンドン","ロソドン","ロンドソ","ロオンドン"]}]},
+  {text:"{w}には、エッフェルとうがあります。",targets:[{id:"w",from:"ぱり",answer:"パリ",choices:["パリ","バリ","パソ","パーリ"]}]},
+  {text:"コアラがくらす国は、{w}です。",targets:[{id:"w",from:"おおすとらりあ",answer:"オーストラリア",choices:["オーストラリア","オーストラリヤ","オーストラソア","オーストラリアー"]}]},
+  {text:"ピザやパスタで知られる国は、{w}です。",targets:[{id:"w",from:"いたりあ",answer:"イタリア",choices:["イタリア","イタリヤ","イタリナ","イタリアー"]}]},
+  {text:"サッカーがさかんな国、{w}についてしらべました。",targets:[{id:"w",from:"ぶらじる",answer:"ブラジル",choices:["ブラジル","ブラシル","プラジル","ブラジルー"]}]},
+  {text:"ピラミッドがある国は、{w}です。",targets:[{id:"w",from:"えじぷと",answer:"エジプト",choices:["エジプト","エシプト","エジブト","エジプトー"]}]},
+  {text:"アメリカにある大きな町、{w}を知っていますか。",targets:[{id:"w",from:"にゅうよおく",answer:"ニューヨーク",choices:["ニューヨーク","ニューヨオク","ニューヨークー","ニューヨーグ"]}]},
+  {text:"メープルシロップで知られる国は、{w}です。",targets:[{id:"w",from:"かなだ",answer:"カナダ",choices:["カナダ","カナタ","ガナダ","カナダー"]}]},
+  {text:"ピラミッドやしんわで知られる町、{w}をしらべました。",targets:[{id:"w",from:"かいろ",answer:"カイロ",choices:["カイロ","カイロウ","ガイロ","カイロ―"]}]},
+  {text:"かん国のしゅとは、{w}です。",targets:[{id:"w",from:"そうる",answer:"ソウル",choices:["ソウル","ソール","ソウロ","ソウルー"]}]},
+  {text:"スペインのしゅと、{w}を地図で見つけました。",targets:[{id:"w",from:"まどりいど",answer:"マドリード",choices:["マドリード","マドリイド","マドリート","マドリードー"]}]}
+ ]},
+ {name:"ステージ3：音や声を表す言葉",desc:"聞こえる音・声を表そう",items:[
+{text:"ドアをつよくしめると、{w}と大きな音がしました。",targets:[{id:"w",from:"ばたん",answer:"バタン",choices:["バタン","パタン","バタソ","バターン"],kind:"擬音語"}]},
+{text:"大雨がふり、やねに{w}と雨が当たっています。",targets:[{id:"w",from:"ざあざあ",answer:"ザーザー",choices:["ザーザー","ザアザア","ザーザ一","サーザー"],kind:"擬音語"}]},
+{text:"風でまどがゆれて、{w}と音がしました。",targets:[{id:"w",from:"がたがた",answer:"ガタガタ",choices:["ガタガタ","カタカタ","ガタガダ","ガタター"],kind:"擬音語"}]},
+{text:"きゅうきゅう車が、{w}と音を鳴らして走ります。",targets:[{id:"w",from:"ぴいぽお",answer:"ピーポー",choices:["ピーポー","ピイポオ","ピーボー","ピーポオ"],kind:"擬音語"}]},
+{text:"かみなりが鳴って、空から{w}と大きな音がしました。",targets:[{id:"w",from:"ごろごろ",answer:"ゴロゴロ",choices:["ゴロゴロ","コロコロ","ゴロゴロウ","ゴロゴロオ"],kind:"擬音語"}]},
+{text:"たいこをたたくと、{w}とひびきました。",targets:[{id:"w",from:"どんどん",answer:"ドンドン",choices:["ドンドン","トントン","ドンゾン","ドンドーン"],kind:"擬音語"}]},
+{text:"時計のはりが進むたびに、{w}と音がします。",targets:[{id:"w",from:"ちくたく",answer:"チクタク",choices:["チクタク","チクダク","チクタツ","チクタクー"],kind:"擬音語"}]},
+{text:"水道から水が落ちて、{w}と音がしました。",targets:[{id:"w",from:"ぽたぽた",answer:"ポタポタ",choices:["ポタポタ","ボタボタ","ポタポダ","ポタポター"],kind:"擬音語"}]},
+{text:"犬が知らない人に向かって、{w}とほえました。",targets:[{id:"w",from:"わんわん",answer:"ワンワン",choices:["ワンワン","ワソワソ","ワーンワン","ワンワ"],kind:"擬声語"}]},
+{text:"子ねこが、おなかがすいて{w}となきました。",targets:[{id:"w",from:"にゃあ",answer:"ニャー",choices:["ニャー","ニヤー","ニャア","ニャーア"],kind:"擬声語"}]},
+{text:"にわとりが朝早く、{w}となきました。",targets:[{id:"w",from:"こけこっこう",answer:"コケコッコー",choices:["コケコッコー","コケコッコウ","コケコツコー","コケコッコオ"],kind:"擬声語"}]},
+{text:"からすが木の上で、{w}となきました。",targets:[{id:"w",from:"かあかあ",answer:"カーカー",choices:["カーカー","ガーガー","カアカア","カーカア"],kind:"擬声語"}]},
+{text:"ひつじのむれが、{w}とないています。",targets:[{id:"w",from:"めえめえ",answer:"メーメー",choices:["メーメー","メエメエ","メーメエ","メーネー"],kind:"擬声語"}]},
+{text:"ぶたがえさを食べながら、{w}となきました。",targets:[{id:"w",from:"ぶうぶう",answer:"ブーブー",choices:["ブーブー","プープー","ブウブウ","ブーヴー"],kind:"擬声語"}]},
+{text:"ぼくじょうで、うしが{w}となきました。",targets:[{id:"w",from:"もうもう",answer:"モーモー",choices:["モーモー","モウモウ","モーモオ","モーノー"],kind:"擬声語"}]},
+{text:"うまがいなないて、{w}と声を出しました。",targets:[{id:"w",from:"ひひいん",answer:"ヒヒーン",choices:["ヒヒーン","ヒヒイン","ヒヒーンー","ヒビーン"],kind:"擬声語"}]},
+{text:"すずめが木のえだで、{w}となきました。",targets:[{id:"w",from:"ちゅんちゅん",answer:"チュンチュン",choices:["チュンチュン","チユンチユン","チュソチュン","チュンチューン"],kind:"擬声語"}]},
+{text:"ひよこたちが、{w}となきながら歩いています。",targets:[{id:"w",from:"ぴよぴよ",answer:"ピヨピヨ",choices:["ピヨピヨ","ピヨビヨ","ピョピョ","ピヨピヨー"],kind:"擬声語"}]},
+{text:"ライオンが大きな口をあけて、{w}とうなりました。",targets:[{id:"w",from:"がおお",answer:"ガオー",choices:["ガオー","カオー","ガオウ","ガオオ"],kind:"擬声語"}]},
+{text:"かえるが池で、{w}となきました。",targets:[{id:"w",from:"けろけろ",answer:"ケロケロ",choices:["ケロケロ","ゲロゲロ","ケロケロウ","ケロゲロ"],kind:"擬声語"}]},
+{text:"夜の森で、ふくろうが{w}となきました。",targets:[{id:"w",from:"ほおほお",answer:"ホーホー",choices:["ホーホー","ホオホオ","ホーホウ","ポーホー"],kind:"擬声語"}]},
+{text:"あひるが池で、{w}となきました。",targets:[{id:"w",from:"ぐわっぐわっ",answer:"グワッグワッ",choices:["グワッグワッ","クワックワッ","グワッグワー","グワックワッ"],kind:"擬声語"}]},
+{text:"さるが木の上で、{w}と声をあげました。",targets:[{id:"w",from:"きいきい",answer:"キーキー",choices:["キーキー","キイキイ","ギーギー","キーキイ"],kind:"擬声語"}]},
+{text:"いぬが遠くに向かって、{w}とながくほえました。",targets:[{id:"w",from:"わおおん",answer:"ワオーン",choices:["ワオーン","ワオオン","ワオーンー","ワオウン"],kind:"擬声語"}]},
+{text:"せみが木にとまって、{w}となきつづけています。",targets:[{id:"w",from:"みいんみいん",answer:"ミーンミーン",choices:["ミーンミーン","ミインミイン","ミーンミン","ミーンミーンー"],kind:"擬声語"}]}
+ ]}
+];
+
+const $=id=>document.getElementById(id);
+let stageIndex=0, order=[], itemIndex=0, current=null, selected=null, solved=new Set(), score=0, attempts=0, stageCorrect=0, stageAttempts=0, sessionCorrect=0, sessionAttempts=0, busy=false, allMode=false;
+const TURN_SIZE=5;
+const SAVE_KEY="katakanaDokokanaCakeSaveV1";
+let savedData={};
+try{savedData=JSON.parse(localStorage.getItem(SAVE_KEY)||"{}")||{}}catch(e){savedData={}}
+let coins=Number(savedData.coins)||0, ownedItems=Array.isArray(savedData.ownedItems)?savedData.ownedItems:["cake"], cakeDecorations=Array.isArray(savedData.cakeDecorations)?savedData.cakeDecorations:[], streak=0, turnCoins=0, turnCorrect=0, turnQuestion=0, pool=[], plainAnswered=new Set(), turnLength=TURN_SIZE;
+function saveGameData(){
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify({coins,ownedItems,cakeDecorations}))}catch(e){}
+}
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+function show(id){["home","shop","cake","game","turnResult","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function updateScore(){
+ // コインとれんぞく数は内部で記録し、ホーム画面には表示しない。
+ if($("coinTotal")) $("coinTotal").textContent=`🪙 ${coins}コイン`;
+ if($("streakTotal")) $("streakTotal").textContent=`🔥 ${streak}れんぞく`;
+}
+function awardCoin(){
+ streak++;
+ let earned=1, bonus=0;
+ if(streak%3===0){bonus=2;earned+=bonus}
+ if(streak%5===0){bonus+=3;earned+=3}
+ coins+=earned;turnCoins+=earned;score++;saveGameData();updateScore();
+ return {earned,bonus,streak};
+}
+function wrongAnswer(){
+ streak=0;updateScore();
+}
+function buildStages(){
+ $("stageSelect").innerHTML="";
+ STAGES.forEach((s,i)=>{const b=document.createElement("button");b.className="stage-btn";b.innerHTML=`${s.name}<small>${s.desc}・${s.items.length}もん</small>`;b.addEventListener("click",()=>startStage(i));$("stageSelect").appendChild(b)})
+}
+function startStage(i){
+ allMode=false;stageIndex=i;pool=shuffle(STAGES[i].items.map((_,n)=>n));stageCorrect=0;stageAttempts=0;sessionCorrect=0;sessionAttempts=0;
+ beginTurn();
+}
+function startAll(){allMode=true;stageIndex=0;pool=shuffle(STAGES[0].items.map((_,n)=>n));stageCorrect=0;stageAttempts=0;sessionCorrect=0;sessionAttempts=0;beginTurn()}
+function beginTurn(){
+ if(allMode && pool.length===0){
+  if(stageIndex>=STAGES.length-1){finishStage();return;}
+  stageIndex++;
+  pool=shuffle(STAGES[stageIndex].items.map((_,n)=>n));
+ }
+ if(!allMode && pool.length<TURN_SIZE){
+  const remaining=pool.slice();
+  const refill=shuffle(STAGES[stageIndex].items.map((_,n)=>n).filter(n=>!remaining.includes(n)));
+  pool=remaining.concat(refill);
+ }
+ turnLength=Math.min(TURN_SIZE,pool.length);
+ order=pool.splice(0,turnLength);
+ itemIndex=0;turnQuestion=0;turnCoins=0;turnCorrect=0;
+ show("game");loadQuestion();
+}
+function loadQuestion(){
+ if(itemIndex>=turnLength){finishTurn();return}
+ current=STAGES[stageIndex].items[order[itemIndex]];solved=new Set();plainAnswered=new Set();selected=null;busy=false;
+ $("stageName").textContent=STAGES[stageIndex].name;
+ $("counter").textContent=`${itemIndex+1} / ${turnLength}`;
+ $("turnInfo").textContent=`1ターン ${itemIndex+1} / ${turnLength}問`;
+ $("progress").style.width=`${itemIndex/turnLength*100}%`;
+ $("feedback").textContent="";$("feedback").className="feedback";
+ $("choiceArea").classList.add("hidden");$("nextBtn").classList.add("hidden");
+ $("hint").textContent="文の中の文字を一つずつタップしてみよう。";
+ renderSentence();
+}
+function finishTurn(){
+ $("turnResultText").textContent=`${turnLength}問のうち ${turnCorrect}問の文をクリア！\\nこのターンで ${turnCoins}コイン ゲット！\\nいままでの合計は ${coins}コインです。`.replace(/\\\\n/g,"\\n");
+ show("turnResult");
+}
+function kanaForCharacter(target,index){
+ // 対象語ごとの正しい一文字ずつの対応。長音は「ー」として扱う。
+ const special={
+  "けえき":["ケ","ー","キ"],"ぼおる":["ボ","ー","ル"],"すうぷ":["ス","ー","プ"],
+  "たくしい":["タ","ク","シ","ー"],"らあめん":["ラ","ー","メ","ン"],
+  "ほっとけえき":["ホ","ッ","ト","ケ","ー","キ"],
+  "ざあざあ":["ザ","ー","ザ","ー"],"にゃあ":["ニ","ャ","ー"],
+  "こけこっこう":["コ","ケ","コ","ッ","コ","ー"],
+   "くりすますつりい":["ク","リ","ス","マ","ス","ツ","リ","ー"],
+   "すけえと":["ス","ケ","ー","ト"],"おおすとらりあ":["オ","ー","ス","ト","ラ","リ","ア"],
+   "にゅうよおく":["ニ","ュ","ー","ヨ","ー","ク"],"そうる":["ソ","ウ","ル"],
+   "まどりいど":["マ","ド","リ","ー","ド"],"ぴいぽお":["ピ","ー","ポ","ー"],
+   "かあかあ":["カ","ー","カ","ー"],"めえめえ":["メ","ー","メ","ー"],"ぶうぶう":["ブ","ー","ブ","ー"],"もうもう":["モ","ー","モ","ー"],"ひひいん":["ヒ","ヒ","ー","ン"],"がおお":["ガ","オ","ー"],"ほおほお":["ホ","ー","ホ","ー"],"きいきい":["キ","ー","キ","ー"],"わおおん":["ワ","オ","ー","ン"],"みいんみいん":["ミ","ー","ン","ミ","ー","ン"]
+ };
+ if(special[target.from]) return special[target.from][index];
+ const ch=Array.from(target.answer)[index];
+ if(ch) return ch;
+ const source=Array.from(target.from)[index];
+ return source && /[ぁ-ゖ]/.test(source) ? String.fromCharCode(source.charCodeAt(0)+0x60) : source;
+}
+function getCharacterChoices(correct){
+ // どの文字にも必ず4つの選択肢を出す。シ・ツ・ソ・ン・リや長音符は意識して混ぜる。
+ const groups={
+  "シ":["シ","ツ","ソ","ン"],"ツ":["ツ","シ","ソ","ン"],
+  "ソ":["ソ","ン","シ","ツ"],"ン":["ン","ソ","シ","ツ"],
+  "リ":["リ","ソ","ン","シ"],"ー":["ー","ア","イ","ウ"],
+  "ア":["ア","マ","ヌ","メ"],"イ":["イ","リ","ソ","ン"],
+  "ウ":["ウ","ワ","フ","ク"],"エ":["エ","ユ","コ","セ"],
+  "オ":["オ","ヨ","ロ","コ"],"カ":["カ","ガ","ケ","ク"],
+  "キ":["キ","サ","チ","テ"],"ク":["ク","ケ","タ","ワ"],
+  "ケ":["ケ","ク","サ","セ"],"コ":["コ","ユ","エ","ロ"],
+  "サ":["サ","キ","セ","チ"],"ス":["ス","ヌ","ヲ","フ"],
+  "セ":["セ","ヌ","ネ","サ"],"タ":["タ","ク","ナ","ヌ"],
+  "チ":["チ","テ","ナ","サ"],"テ":["テ","チ","ナ","ヌ"],
+  "ト":["ト","ラ","ワ","フ"],"ナ":["ナ","テ","チ","メ"],
+  "ヌ":["ヌ","ス","メ","ネ"],"ネ":["ネ","ヌ","ワ","フ"],
+  "フ":["フ","ワ","ウ","ラ"],"マ":["マ","ア","ヌ","ム"],
+  "ム":["ム","マ","ヨ","ユ"],"メ":["メ","ヌ","ア","マ"],
+  "モ":["モ","ヨ","ユ","コ"],"ヤ":["ヤ","セ","ナ","ア"],
+  "ユ":["ユ","コ","エ","ヨ"],"ヨ":["ヨ","ユ","コ","モ"],
+  "ラ":["ラ","フ","ヲ","ワ"],"ル":["ル","レ","ロ","フ"],
+  "レ":["レ","ル","ロ","ソ"],"ロ":["ロ","コ","ヨ","ユ"]
+ };
+ const list=groups[correct]||[correct,"シ","ツ","ソ"];
+ return shuffle([...new Set(list)]).slice(0,4);
+}
+function toKatakana(ch){
+ if(ch==="ゔ")return "ヴ";
+ if(ch==="ゕ")return "ヵ";
+ if(ch==="ゖ")return "ヶ";
+ return /[ぁ-ゖ]/.test(ch)?String.fromCharCode(ch.charCodeAt(0)+0x60):ch;
+}
+function renderSentence(){
+ const el=$("sentence");el.innerHTML="";
+ const targets=[];
+ current.targets.forEach(t=>{
+  const chars=Array.from(t.from);
+  chars.forEach((ch,i)=>targets.push({char:ch,target:t,index:i,correct:kanaForCharacter(t,i)}));
+ });
+ let targetCursor=0;
+ const parts=current.text.split(/(\{w\d*\})/g);
+ parts.forEach(part=>{
+  const m=part.match(/^\{(w\d*)\}$/);
+  if(m){
+   const t=current.targets.find(x=>x.id===m[1]);
+   Array.from(t.from).forEach((ch,i)=>{
+    const key=`${t.id}:${i}`, item={target:t,index:i,correct:kanaForCharacter(t,i)};
+    const b=document.createElement("button");
+    b.className="char target"+(solved.has(key)?" done":"")+(selected===key?" selected":"");
+    b.textContent=solved.has(key)?item.correct:ch;
+    b.setAttribute("aria-label",`${ch}。一文字を選ぶ`);
+    b.disabled=solved.has(key)||busy;
+    b.addEventListener("click",()=>selectCharacter(t.id,i));
+    el.appendChild(b);
+   });
+  } else {
+   // 対象語以外のひらがなも選択でき、対応するカタカナの選択肢を表示する。
+   Array.from(part).forEach((ch,localIndex)=>{
+    if(/[ぁ-ゖ]/.test(ch)){
+     const plainIndex=Array.from(current.text.slice(0,current.text.indexOf(part))).length+localIndex;
+     const b=document.createElement("button");b.className="char";b.textContent=ch;
+     b.setAttribute("aria-label",`${ch}。この文字を選ぶ`);
+     b.addEventListener("click",()=>selectPlainCharacter(ch,plainIndex));
+     el.appendChild(b);
+    } else {const span=document.createElement("span");span.className="plain";span.textContent=ch;el.appendChild(span)}
+   });
+  }
+ });
+}
+function selectPlainCharacter(ch,index,characterButton){
+ if(busy)return;
+ selected=`plain:${index}`;
+ const correct=toKatakana(ch);
+ $("choiceArea").classList.remove("hidden");
+ $("choiceTitle").textContent="この文字のカタカナはどれかな？";
+ $("hint").textContent="形のにている文字もあるよ。よく見くらべよう。";
+ $("feedback").textContent="";$("feedback").className="feedback";
+ renderSentence();
+ $("choices").innerHTML="";
+ getCharacterChoices(correct).forEach(v=>{
+  const b=document.createElement("button");b.className="choice";b.textContent=v;
+  b.addEventListener("click",()=>{
+   if(v===correct){
+    const reward=awardCoin();
+    $("feedback").innerHTML=`そのカタカナで合っているよ。文ではひらがなのままにしよう。 <span class="coin-pop">🪙 +${reward.earned}コイン</span>`;
+    $("feedback").className="feedback good";
+    $("hint").textContent="この文字のカタカナの形が分かったね。文ではひらがなのままにするよ。";
+    $("choices").querySelectorAll("button").forEach(x=>x.disabled=true);
+    b.classList.add("correct");
+   }else{
+    wrongAnswer();b.classList.add("wrong");b.disabled=true;
+    $("feedback").textContent="ちがう文字だよ。形をよく見て、もう一度。";
+    $("feedback").className="feedback bad";
+   }
+  });
+  $("choices").appendChild(b);
+ });
+}
+function selectCharacter(id,index){
+ if(busy)return;
+ const t=current.targets.find(x=>x.id===id), key=`${id}:${index}`;
+ if(solved.has(key))return;
+ selected=key;const correct=kanaForCharacter(t,index);
+ $("choiceArea").classList.remove("hidden");
+ $("choiceTitle").textContent="この文字のカタカナはどれかな？";
+ $("hint").textContent=(correct==="ー")?"のばす音を表す「ー」に気をつけよう。":(["シ","ツ","ソ","ン","リ"].includes(correct)?"形のにている文字に気をつけよう。":"一文字ずつ、ていねいに選ぼう。");
+ $("feedback").textContent="";$("feedback").className="feedback";renderSentence();
+ $("choices").innerHTML="";
+ getCharacterChoices(correct).forEach(v=>{
+  const b=document.createElement("button");b.className="choice";b.textContent=v;
+  b.addEventListener("click",()=>answerCharacter(v,t,index,b));$("choices").appendChild(b);
+ });
+}
+function answerCharacter(value,t,index,button){
+ if(busy||!selected)return;
+ stageAttempts++;sessionAttempts++;attempts++;
+ const correct=kanaForCharacter(t,index), key=`${t.id}:${index}`;
+ if(value===correct){
+  busy=false;solved.add(key);stageCorrect++;sessionCorrect++;
+  button.classList.add("correct");
+  const reward=awardCoin();
+  $("feedback").innerHTML=`せいかい！ <span class="coin-pop">🪙 +${reward.earned}コイン${reward.bonus?`（ボーナス +${reward.bonus}）`:""}</span>`;
+  $("feedback").className="feedback good";
+  $("choices").querySelectorAll("button").forEach(b=>b.disabled=true);
+  renderSentence();
+  const targetDone=Array.from(t.from).every((_,i)=>solved.has(`${t.id}:${i}`));
+  if(targetDone){$("hint").textContent=`「${t.answer}」になったね！`+(t.why?" "+t.why:"");}
+  else{$("hint").textContent="いいね！つぎの文字も一つずつ直そう。";}
+  const allDone=current.targets.every(x=>Array.from(x.from).every((_,i)=>solved.has(`${x.id}:${i}`)));
+  if(allDone){
+   turnCorrect++;turnQuestion++;
+   $("progress").style.width=`${(itemIndex+1)/turnLength*100}%`;
+   $("nextBtn").textContent=itemIndex===turnLength-1?`${turnLength}問のけっかを見る`:"つぎの文へ";
+   $("nextBtn").classList.remove("hidden");
+  } else {selected=null;$("choiceArea").classList.add("hidden");}
+ }else{
+  wrongAnswer();
+  button.classList.add("wrong");button.disabled=true;
+  $("feedback").textContent="おしい！形をよく見て、もう一度。れんぞくボーナスはここでリセット。";$("feedback").className="feedback bad";
+ }
+}
+function finishStage(){
+ show("result");$("resultText").textContent=`このステージの学習が終わりました。\\n合計 ${coins} コイン！`.replace(/\\\\n/g,"\\n");
+}
+
+const CAKE_ASSET_BASE="https://mrs-shrimp.github.io/2kokugo/image/cake/";
+const DECORATIONS=[
+ {id:"candle-blue",name:"青いキャンドル",price:25,file:"candle-blue.png"},
+ {id:"candle-green",name:"緑のキャンドル",price:25,file:"candle-green.png"},
+ {id:"candle-red",name:"赤いキャンドル",price:25,file:"candle-red.png"},
+ {id:"candle-yellow",name:"黄色いキャンドル",price:25,file:"candle-yellow.png"},
+ {id:"strawberry",name:"いちご",price:30,file:"strawberry.png"},
+ {id:"kiwi",name:"キウイ",price:100,file:"kiwi.png"},
+ {id:"orange",name:"オレンジ",price:100,file:"orange.png"},
+ {id:"chocolate-plate",name:"チョコプレート",price:140,file:"chocolate-plate.png"},
+ {id:"santa",name:"サンタ",price:220,file:"santa.png"},
+ {id:"reindeer",name:"トナカイ",price:250,file:"reindeer.png"},
+ {id:"tree",name:"クリスマスツリー",price:300,file:"tree.png"}
+];
+let pendingDecoration=null, selectedDecoration=null, decorationSize=13, dragDecoration=null;
+function assetUrl(file){return CAKE_ASSET_BASE+file}
+function refreshBalances(){
+ $("shopCoins").textContent=`🪙 ${coins}コイン`;
+ $("cakeCoins").textContent=`🪙 ${coins}コイン`;
+}
+function renderShop(){
+ refreshBalances();
+ const grid=$("shopGrid");grid.innerHTML="";
+ DECORATIONS.forEach(item=>{
+  const owned=ownedItems.includes(item.id);
+  const card=document.createElement("div");card.className="shop-card";
+  const image=document.createElement("img");image.src=assetUrl(item.file);image.alt=item.name;image.loading="lazy";
+  const name=document.createElement("div");name.className="shop-name";name.textContent=item.name;
+  const price=document.createElement("div");price.className="shop-price";price.textContent=owned?"購入ずみ":`🪙 ${item.price}コイン`;
+  const button=document.createElement("button");button.textContent=owned?"もっている":coins>=item.price?"買う":"コインがたりない";button.disabled=owned||coins<item.price;
+  button.addEventListener("click",()=>{
+   if(ownedItems.includes(item.id)||coins<item.price)return;
+   coins-=item.price;ownedItems.push(item.id);saveGameData();renderShop();renderInventory();
+   $("shopMessage").textContent=`${item.name}を買ったよ！ ケーキにかざりつけできるよ。`;
+  });
+  card.append(image,name,price,button);grid.appendChild(card);
+ });
+}
+function renderInventory(){
+ const box=$("cakeInventory");box.innerHTML="";
+ const items=DECORATIONS.filter(x=>ownedItems.includes(x.id));
+ if(!items.length){box.innerHTML='<div class="note">まだかざりをもっていないよ。ショップで買ってみよう。</div>';return}
+ items.forEach(item=>{
+  const b=document.createElement("button");b.className="inventory-item"+(pendingDecoration===item.id?" active":"");
+  const img=document.createElement("img");img.src=assetUrl(item.file);img.alt="";
+  const label=document.createElement("span");label.textContent=item.name;
+  b.append(img,label);
+  b.addEventListener("click",()=>{
+   pendingDecoration=item.id;selectedDecoration=null;
+   $("cakeTip").textContent=`${item.name}をえらんだよ。ケーキの置きたい場所をタップしてね。`;
+   $("removeDecoration").disabled=true;renderInventory();renderCakeDecorations();
+  });
+  box.appendChild(b);
+ });
+}
+function renderCakeDecorations(){
+ const stage=$("cakeStage");
+ stage.querySelectorAll(".cake-decoration").forEach(x=>x.remove());
+ cakeDecorations.forEach(d=>{
+  const item=DECORATIONS.find(x=>x.id===d.id);if(!item||!ownedItems.includes(item.id))return;
+  const img=document.createElement("img");img.className="cake-decoration"+(d.uid===selectedDecoration?" selected":"");
+  img.src=assetUrl(item.file);img.alt=item.name;img.draggable=false;
+  img.style.left=d.x+"%";img.style.top=d.y+"%";img.style.width=(d.size||decorationSize)+"%";
+  img.addEventListener("pointerdown",ev=>{
+   ev.preventDefault();selectedDecoration=d.uid;pendingDecoration=null;
+   dragDecoration=d.uid;img.setPointerCapture(ev.pointerId);
+   $("decorationSize").value=d.size||decorationSize;$("removeDecoration").disabled=false;
+   $("cakeTip").textContent=`${item.name}をドラッグして場所をかえられるよ。`;
+   renderInventory();
+  });
+  img.addEventListener("pointermove",ev=>{
+   if(dragDecoration!==d.uid)return;
+   const rect=stage.getBoundingClientRect();
+   d.x=Math.max(3,Math.min(97,(ev.clientX-rect.left)/rect.width*100));
+   d.y=Math.max(3,Math.min(97,(ev.clientY-rect.top)/rect.height*100));
+   img.style.left=d.x+"%";img.style.top=d.y+"%";saveGameData();
+  });
+  img.addEventListener("pointerup",()=>{dragDecoration=null;saveGameData()});
+  img.addEventListener("pointercancel",()=>{dragDecoration=null;saveGameData()});
+  stage.appendChild(img);
+ });
+}
+$("cakeStage").addEventListener("click",ev=>{
+ if(!pendingDecoration)return;
+ if(ev.target.classList.contains("cake-decoration"))return;
+ const item=DECORATIONS.find(x=>x.id===pendingDecoration);if(!item)return;
+ const rect=$("cakeStage").getBoundingClientRect();
+ const x=Math.max(3,Math.min(97,(ev.clientX-rect.left)/rect.width*100));
+ const y=Math.max(3,Math.min(97,(ev.clientY-rect.top)/rect.height*100));
+ const uid="d"+Date.now()+Math.random().toString(16).slice(2,7);
+ cakeDecorations.push({uid,id:item.id,x,y,size:decorationSize});selectedDecoration=uid;pendingDecoration=null;
+ saveGameData();renderInventory();renderCakeDecorations();
+ $("removeDecoration").disabled=false;$("cakeTip").textContent="かざりをドラッグすると場所をかえられるよ。";
+});
+$("decorationSize").addEventListener("input",ev=>{
+ decorationSize=Number(ev.target.value);
+ const d=cakeDecorations.find(x=>x.uid===selectedDecoration);
+ if(d){d.size=decorationSize;saveGameData();renderCakeDecorations()}
+});
+$("removeDecoration").addEventListener("click",()=>{
+ if(!selectedDecoration)return;
+ cakeDecorations=cakeDecorations.filter(x=>x.uid!==selectedDecoration);selectedDecoration=null;
+ saveGameData();renderCakeDecorations();$("removeDecoration").disabled=true;
+});
+$("clearCake").addEventListener("click",()=>{
+ cakeDecorations=[];selectedDecoration=null;pendingDecoration=null;
+ saveGameData();renderCakeDecorations();renderInventory();$("removeDecoration").disabled=true;
+ $("cakeTip").textContent="ケーキをまっさらにしたよ。下からかざりをえらんでね。";
+});
+$("goCakeFromShop").addEventListener("click",()=>{show("cake");renderInventory();renderCakeDecorations();refreshBalances()});
+$("goShopFromCake").addEventListener("click",()=>{show("shop");renderShop()});
+$("shopBtn").addEventListener("click",()=>{show("shop");renderShop()});
+$("cakeBtn").addEventListener("click",()=>{show("cake");renderInventory();renderCakeDecorations();refreshBalances()});
+
+$("allBtn").addEventListener("click",startAll);
+$("nextBtn").addEventListener("click",()=>{
+ itemIndex++;
+ if(itemIndex>=turnLength){finishTurn();return}
+ loadQuestion();
+});
+$("nextTurnBtn").addEventListener("click",()=>{
+ beginTurn();
+});
+$("turnHomeBtn").addEventListener("click",()=>show("home"));
+$("backBtn").addEventListener("click",()=>show("home"));
+$("retryBtn").addEventListener("click",()=>startStage(stageIndex));
+$("homeBtn").addEventListener("click",()=>show("home"));
+document.querySelectorAll(".backHomeBtn").forEach(b=>b.addEventListener("click",()=>show("home")));
+$("clearCake").addEventListener("keydown",ev=>{if(ev.key==="Escape"){pendingDecoration=null;selectedDecoration=null;renderInventory();renderCakeDecorations()}});
+renderShop();renderInventory();renderCakeDecorations();refreshBalances();updateScore();
+</script>
+</body>
+</html>
