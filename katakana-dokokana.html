@@ -98,11 +98,16 @@ header{display:flex;align-items:center;justify-content:center;gap:12px;margin-bo
 .cake-tip{text-align:center;font-size:14px;color:#77718f;line-height:1.7}
 @media(max-width:560px){.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-card img{height:78px}.cake-stage{border-radius:17px}}
 
+
+header{justify-content:space-between;position:relative;min-height:54px;gap:10px}
+.global-coins{position:fixed;top:14px;right:max(14px,calc((100vw - 900px)/2 + 26px));z-index:1000;flex:0 0 auto;background:#fff4c9;border:2px solid #ffe39a;color:#87621c;border-radius:999px;padding:9px 15px;font-size:15px;font-weight:1000;box-shadow:0 3px 8px rgba(130,100,40,.10);white-space:nowrap}
+@media(max-width:560px){header{gap:6px;padding-right:104px}.global-coins{top:10px;right:10px;font-size:12px;padding:7px 9px}.logo{font-size:23px}.logo span{padding:2px 7px}}
+
 </style>
 </head>
 <body>
 <div class="app">
-<header><div class="logo">カタカナ <span>ドコカナ？</span></div></header>
+<header><div class="logo">カタカナ <span>ドコカナ？</span></div><div class="global-coins" id="coinTop" aria-live="polite">🪙 0コイン</div></header>
 
 <section class="panel" id="home">
  <div class="intro">
@@ -149,8 +154,8 @@ header{display:flex;align-items:center;justify-content:center;gap:12px;margin-bo
 
 <section class="panel hidden" id="turnResult">
  <div class="result">
-  <div style="font-size:48px">🪙</div><div class="big" style="font-size:clamp(30px,7vw,44px)">チャレンジ おわり！</div>
-  <p id="turnResultText"></p>
+  <div style="font-size:48px">⭐</div><div class="big" style="font-size:clamp(30px,7vw,44px)">つぎの もんだいへ！</div>
+  <p>じゅんびができたら「つぎへ」をおしてね。</p>
   <div class="actions"><button class="primary" id="nextTurnBtn">つぎへ</button><button class="secondary" id="turnHomeBtn">ステージ選択へ</button></div>
  </div>
 </section>
@@ -268,16 +273,30 @@ const TURN_SIZE=5;
 const SAVE_KEY="katakanaDokokanaCakeSaveV1";
 let savedData={};
 try{savedData=JSON.parse(localStorage.getItem(SAVE_KEY)||"{}")||{}}catch(e){savedData={}}
-let coins=Number(savedData.coins)||0, ownedItems=Array.isArray(savedData.ownedItems)?savedData.ownedItems:["cake"], cakeDecorations=Array.isArray(savedData.cakeDecorations)?savedData.cakeDecorations:[], streak=0, turnCoins=0, turnCorrect=0, turnQuestion=0, pool=[], plainAnswered=new Set(), turnLength=TURN_SIZE;
+let coins=Number(savedData.coins)||0;
+let cakeDecorations=Array.isArray(savedData.cakeDecorations)?savedData.cakeDecorations:[];
+// 旧データ（購入済み一覧）を、使える個数のデータへ移行する。
+let ownedCounts=(savedData.ownedCounts&&typeof savedData.ownedCounts==="object")?{...savedData.ownedCounts}:{};
+if(!savedData.ownedCounts && Array.isArray(savedData.ownedItems)){
+ savedData.ownedItems.forEach(id=>{ownedCounts[id]=(ownedCounts[id]||0)+1});
+ cakeDecorations.forEach(d=>{if(ownedCounts[d.id])ownedCounts[d.id]=Math.max(0,ownedCounts[d.id]-1)});
+}
+let streak=0, turnCoins=0, turnCorrect=0, turnQuestion=0, pool=[], plainAnswered=new Set(), turnLength=TURN_SIZE;
+function itemCount(id){return Math.max(0,Number(ownedCounts[id])||0)}
 function saveGameData(){
- try{localStorage.setItem(SAVE_KEY,JSON.stringify({coins,ownedItems,cakeDecorations}))}catch(e){}
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify({coins,ownedCounts,cakeDecorations}))}catch(e){}
 }
 const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 function show(id){["home","shop","cake","game","turnResult","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
 function updateScore(){
- // コインとれんぞく数は内部で記録し、ホーム画面には表示しない。
+ if($("coinTop")) $("coinTop").textContent=`🪙 ${coins}コイン`;
  if($("coinTotal")) $("coinTotal").textContent=`🪙 ${coins}コイン`;
  if($("streakTotal")) $("streakTotal").textContent=`🔥 ${streak}れんぞく`;
+ refreshBalancesIfReady();
+}
+function refreshBalancesIfReady(){
+ if($("shopCoins")) $("shopCoins").textContent=`🪙 ${coins}コイン`;
+ if($("cakeCoins")) $("cakeCoins").textContent=`🪙 ${coins}コイン`;
 }
 function awardCoin(){
  streak++;
@@ -298,13 +317,20 @@ function startStage(i){
  allMode=false;stageIndex=i;pool=shuffle(STAGES[i].items.map((_,n)=>n));stageCorrect=0;stageAttempts=0;sessionCorrect=0;sessionAttempts=0;
  beginTurn();
 }
-function startAll(){allMode=true;stageIndex=0;pool=shuffle(STAGES[0].items.map((_,n)=>n));stageCorrect=0;stageAttempts=0;sessionCorrect=0;sessionAttempts=0;beginTurn()}
-function beginTurn(){
- if(allMode && pool.length===0){
-  if(stageIndex>=STAGES.length-1){finishStage();return;}
-  stageIndex++;
-  pool=shuffle(STAGES[stageIndex].items.map((_,n)=>n));
+function startAll(){
+ allMode=true;stageIndex=0;
+ // 3つのステージの問題を一つのリストにまとめ、全体をシャッフルする。
+ const stageQueues=STAGES.map((stage,stageNo)=>shuffle(stage.items.map((_,itemNo)=>({stage:stageNo,item:itemNo}))));
+ pool=[];
+ // ステージごとの問題が偏らないよう、各ステージから順番に1問ずつ取り出す。
+ while(stageQueues.some(queue=>queue.length)){
+  stageQueues.forEach(queue=>{if(queue.length)pool.push(queue.pop())});
  }
+ stageCorrect=0;stageAttempts=0;sessionCorrect=0;sessionAttempts=0;
+ beginTurn();
+}
+function beginTurn(){
+ if(allMode && pool.length===0){finishStage();return;}
  if(!allMode && pool.length<TURN_SIZE){
   const remaining=pool.slice();
   const refill=shuffle(STAGES[stageIndex].items.map((_,n)=>n).filter(n=>!remaining.includes(n)));
@@ -317,7 +343,14 @@ function beginTurn(){
 }
 function loadQuestion(){
  if(itemIndex>=turnLength){finishTurn();return}
- current=STAGES[stageIndex].items[order[itemIndex]];solved=new Set();plainAnswered=new Set();selected=null;busy=false;
+ const entry=order[itemIndex];
+ if(allMode){
+  stageIndex=entry.stage;
+  current=STAGES[entry.stage].items[entry.item];
+ }else{
+  current=STAGES[stageIndex].items[entry];
+ }
+ solved=new Set();plainAnswered=new Set();selected=null;busy=false;
  $("stageName").textContent=STAGES[stageIndex].name;
  $("counter").textContent=`${itemIndex+1} / ${turnLength}`;
  $("turnInfo").textContent=`1ターン ${itemIndex+1} / ${turnLength}問`;
@@ -328,7 +361,6 @@ function loadQuestion(){
  renderSentence();
 }
 function finishTurn(){
- $("turnResultText").textContent=`${turnLength}問のうち ${turnCorrect}問の文をクリア！\\nこのターンで ${turnCoins}コイン ゲット！\\nいままでの合計は ${coins}コインです。`.replace(/\\\\n/g,"\\n");
  show("turnResult");
 }
 function kanaForCharacter(target,index){
@@ -493,7 +525,7 @@ function answerCharacter(value,t,index,button){
  }
 }
 function finishStage(){
- show("result");$("resultText").textContent=`このステージの学習が終わりました。\\n合計 ${coins} コイン！`.replace(/\\\\n/g,"\\n");
+ show("result");$("resultText").textContent=`すべてのステージの問題にチャレンジしたよ！\\n合計 ${coins} コイン！`.replace(/\\\\n/g,"\\n");
 }
 
 const CAKE_ASSET_BASE="https://mrs-shrimp.github.io/2kokugo/image/cake/";
@@ -520,30 +552,34 @@ function renderShop(){
  refreshBalances();
  const grid=$("shopGrid");grid.innerHTML="";
  DECORATIONS.forEach(item=>{
-  const owned=ownedItems.includes(item.id);
+  const count=itemCount(item.id);
   const card=document.createElement("div");card.className="shop-card";
   const image=document.createElement("img");image.src=assetUrl(item.file);image.alt=item.name;image.loading="lazy";
   const name=document.createElement("div");name.className="shop-name";name.textContent=item.name;
-  const price=document.createElement("div");price.className="shop-price";price.textContent=owned?"購入ずみ":`🪙 ${item.price}コイン`;
-  const button=document.createElement("button");button.textContent=owned?"もっている":coins>=item.price?"買う":"コインがたりない";button.disabled=owned||coins<item.price;
+  const owned=document.createElement("div");owned.className="shop-price";owned.textContent=`もっている数：×${count}`;
+  const price=document.createElement("div");price.className="shop-price";price.textContent=`🪙 ${item.price}コイン`;
+  const button=document.createElement("button");button.textContent=coins>=item.price?"もう1つ買う":"コインがたりない";button.disabled=coins<item.price;
   button.addEventListener("click",()=>{
-   if(ownedItems.includes(item.id)||coins<item.price)return;
-   coins-=item.price;ownedItems.push(item.id);saveGameData();renderShop();renderInventory();
-   $("shopMessage").textContent=`${item.name}を買ったよ！ ケーキにかざりつけできるよ。`;
+   if(coins<item.price)return;
+   coins-=item.price;ownedCounts[item.id]=itemCount(item.id)+1;
+   saveGameData();updateScore();renderShop();renderInventory();
+   $("shopMessage").textContent=`${item.name}を1つ買ったよ！ もっている数は×${itemCount(item.id)}だよ。`;
   });
-  card.append(image,name,price,button);grid.appendChild(card);
+  card.append(image,name,owned,price,button);grid.appendChild(card);
  });
 }
 function renderInventory(){
  const box=$("cakeInventory");box.innerHTML="";
- const items=DECORATIONS.filter(x=>ownedItems.includes(x.id));
+ const items=DECORATIONS.filter(x=>itemCount(x.id)>0);
  if(!items.length){box.innerHTML='<div class="note">まだかざりをもっていないよ。ショップで買ってみよう。</div>';return}
  items.forEach(item=>{
+  const count=itemCount(item.id);
   const b=document.createElement("button");b.className="inventory-item"+(pendingDecoration===item.id?" active":"");
   const img=document.createElement("img");img.src=assetUrl(item.file);img.alt="";
-  const label=document.createElement("span");label.textContent=item.name;
+  const label=document.createElement("span");label.textContent=`${item.name} ×${count}`;
   b.append(img,label);
   b.addEventListener("click",()=>{
+   if(itemCount(item.id)<=0)return;
    pendingDecoration=item.id;selectedDecoration=null;
    $("cakeTip").textContent=`${item.name}をえらんだよ。ケーキの置きたい場所をタップしてね。`;
    $("removeDecoration").disabled=true;renderInventory();renderCakeDecorations();
@@ -555,7 +591,7 @@ function renderCakeDecorations(){
  const stage=$("cakeStage");
  stage.querySelectorAll(".cake-decoration").forEach(x=>x.remove());
  cakeDecorations.forEach(d=>{
-  const item=DECORATIONS.find(x=>x.id===d.id);if(!item||!ownedItems.includes(item.id))return;
+  const item=DECORATIONS.find(x=>x.id===d.id);if(!item)return;
   const img=document.createElement("img");img.className="cake-decoration"+(d.uid===selectedDecoration?" selected":"");
   img.src=assetUrl(item.file);img.alt=item.name;img.draggable=false;
   img.style.left=d.x+"%";img.style.top=d.y+"%";img.style.width=(d.size||decorationSize)+"%";
@@ -581,12 +617,13 @@ function renderCakeDecorations(){
 $("cakeStage").addEventListener("click",ev=>{
  if(!pendingDecoration)return;
  if(ev.target.classList.contains("cake-decoration"))return;
- const item=DECORATIONS.find(x=>x.id===pendingDecoration);if(!item)return;
+ const item=DECORATIONS.find(x=>x.id===pendingDecoration);if(!item||itemCount(item.id)<=0)return;
  const rect=$("cakeStage").getBoundingClientRect();
  const x=Math.max(3,Math.min(97,(ev.clientX-rect.left)/rect.width*100));
  const y=Math.max(3,Math.min(97,(ev.clientY-rect.top)/rect.height*100));
  const uid="d"+Date.now()+Math.random().toString(16).slice(2,7);
  cakeDecorations.push({uid,id:item.id,x,y,size:decorationSize});selectedDecoration=uid;pendingDecoration=null;
+ ownedCounts[item.id]=itemCount(item.id)-1;
  saveGameData();renderInventory();renderCakeDecorations();
  $("removeDecoration").disabled=false;$("cakeTip").textContent="かざりをドラッグすると場所をかえられるよ。";
 });
@@ -597,10 +634,13 @@ $("decorationSize").addEventListener("input",ev=>{
 });
 $("removeDecoration").addEventListener("click",()=>{
  if(!selectedDecoration)return;
+ const removed=cakeDecorations.find(x=>x.uid===selectedDecoration);
  cakeDecorations=cakeDecorations.filter(x=>x.uid!==selectedDecoration);selectedDecoration=null;
- saveGameData();renderCakeDecorations();$("removeDecoration").disabled=true;
+ if(removed)ownedCounts[removed.id]=itemCount(removed.id)+1;
+ saveGameData();renderCakeDecorations();renderInventory();$("removeDecoration").disabled=true;
 });
 $("clearCake").addEventListener("click",()=>{
+ cakeDecorations.forEach(d=>{ownedCounts[d.id]=itemCount(d.id)+1});
  cakeDecorations=[];selectedDecoration=null;pendingDecoration=null;
  saveGameData();renderCakeDecorations();renderInventory();$("removeDecoration").disabled=true;
  $("cakeTip").textContent="ケーキをまっさらにしたよ。下からかざりをえらんでね。";
@@ -621,7 +661,7 @@ $("nextTurnBtn").addEventListener("click",()=>{
 });
 $("turnHomeBtn").addEventListener("click",()=>show("home"));
 $("backBtn").addEventListener("click",()=>show("home"));
-$("retryBtn").addEventListener("click",()=>startStage(stageIndex));
+$("retryBtn").addEventListener("click",()=>allMode?startAll():startStage(stageIndex));
 $("homeBtn").addEventListener("click",()=>show("home"));
 document.querySelectorAll(".backHomeBtn").forEach(b=>b.addEventListener("click",()=>show("home")));
 $("clearCake").addEventListener("keydown",ev=>{if(ev.key==="Escape"){pendingDecoration=null;selectedDecoration=null;renderInventory();renderCakeDecorations()}});
