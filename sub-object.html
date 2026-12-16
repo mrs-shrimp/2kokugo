@@ -36,7 +36,7 @@ button.go{width:100%;padding:20px 10px;font-size:clamp(1.4rem,5vw,2rem);backgrou
 .ask{font-size:clamp(1.5rem,5vw,2.2rem);text-align:center;margin:14px 0;line-height:2;text-shadow:2px 2px 0 #000}
 .sent{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;background:linear-gradient(var(--st2),var(--st));border:3px solid var(--bd);border-radius:14px;padding:22px 12px;box-shadow:0 4px 0 #000,inset 0 0 24px rgba(0,0,0,.5)}
 .w{background:#efe3c2;color:#2b2113;border:3px solid #a58d57;font-size:clamp(1.7rem,6vw,2.7rem);padding:22px 14px 10px;line-height:1.5}
-.w.S{background:#4a2a0c;border-color:#ff9a3c;color:#ff9a3c}.w.P{background:#10305c;border-color:#6db4ff;color:#6db4ff}
+.w.S{background:var(--sb);border-color:var(--s);color:var(--s)}.w.P{background:var(--pb);border-color:var(--p);color:var(--p)}
 .w.bad{border-color:#ff5a52;animation:sh .4s}
 @keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .fb{border-radius:12px;padding:14px 16px;margin:14px 0 8px;font-size:clamp(1.15rem,3.6vw,1.5rem);line-height:2.1}
@@ -48,49 +48,20 @@ button.go{width:100%;padding:20px 10px;font-size:clamp(1.4rem,5vw,2rem);backgrou
 .nb{font-size:1.1rem;line-height:2.1;margin:4px 0}
 .over{font-family:"DotGothic16",monospace;font-size:clamp(2.4rem,11vw,4.6rem);text-align:center;color:#ff5a52;text-shadow:0 0 22px #ff2a2a,3px 3px 0 #000;margin:10px 0}
 .res{text-align:center;font-size:1.3rem;line-height:2.2}.res .big{margin:8px 0}
+.tb{position:relative;width:96px;height:96px;margin:0 auto 6px}
+.em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:var(--fs,64px);line-height:1}
+.tb img,.ti img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.vr{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;border:3px solid var(--bd);overflow:hidden;container-type:inline-size;box-shadow:0 4px 0 #000,inset 0 0 30px rgba(0,0,0,.6);touch-action:none}
+.ti{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;cursor:grab;touch-action:none}
+.ti .em{--fs:calc(var(--z)*.8cqw)}
+.ti.sel{outline:3px dashed var(--gold);outline-offset:2px}
 </style></head><body><div id="app"></div>
 <script>
 const RAW={1:[
 "ねこが:s ねる。:p","いぬが:s ほえる。:p","鳥[とり]が:s とぶ。:p","花[はな]が:s さく。:p","雨[あめ]が:s ふる。:p","先生[せんせい]が:s 来[く]る。:p","赤[あか]ちゃんが:s なく。:p","でんしゃが:s 走[はし]る。:p","お母[かあ]さんが:s よぶ。:p","ドアが:s しまる。:p"],
 2:["赤[あか]い:m 花[はな]が:s さく。:p","大[おお]きな:m 犬[いぬ]が:s ほえる。:p","ぼくは:s 本[ほん]を:o よむ。:p","ねこが:s えさを:o 食[た]べる。:p","兄[あに]は:s 外[そと]で:w あそぶ。:p","鳥[とり]が:s 木[き]に:w とまる。:p","風[かぜ]が:s 強[つよ]く:h ふく。:p","先生[せんせい]は:s 教室[きょうしつ]に:w 入[はい]る。:p","子[こ]どもが:s 公園[こうえん]で:w あそぶ。:p","空[そら]が:s 青[あお]い。:q"],
 3:["かわいい:m 子[こ]ねこが:s 日[ひ]なたで:w 気[き]もちよく:h ねる。:p","白[しろ]い:m 雲[くも]が:s 空[そら]に:w うかぶ。:p","ぼくは:s 学校[がっこう]で:w 友[とも]だちと:c あそぶ。:p","わたしは:s 家[いえ]で:w えほんを:o よむ。:p","兄[あに]は:s 毎朝[まいあさ]:t 六時[ろくじ]に:t おきる。:p","お母[かあ]さんが:s おいしい:m ごはんを:o 作[つく]る。:p","友[とも]だちは:s 大[おお]きな声[こえ]で:h 名前[なまえ]を:o よぶ。:p","先生[せんせい]は:s 教室[きょうしつ]で:w 大[おお]きな声[こえ]で:h はなす。:p","公園[こうえん]で:w 子[こ]どもたちが:s なかよく:h あそぶ。:p","毎朝[まいあさ]:t ぼくは:s 公園[こうえん]で:w はしる。:p","日[ひ]なたで:w ねこは:s 気[き]もちよく:h ねる。:p","青[あお]い:m 空[そら]を:w 鳥[とり]が:s とぶ。:p","この:m 花[はな]は:s きれいだ。:q","弟[おとうと]は:s 元気[げんき]だ。:q","これは:s りんごだ。:n","ぼくの:m へやは:s 広[ひろ]い。:q"],
-4:["ぼくの:m おとうとは:s 夜[よる]に:t はやく:h ねる。:p","小[ちい]さな:m 鳥[とり]が:s 木[き]の上[うえ]で:w なく。:p","山[やま]の上[うえ]に:w 大[おお]きな:m 月[つき]が:s のぼる。:p","きょうは:t 空[そら]が:s とても:h 青[あお]い。:q","わたしの:m 友[とも]だちは:s とても:h 元気[げんき]だ。:q","これは:s ぼくの:m 本[ほん]だ。:n","休[やす]みの日[ひ]に:t 姉[あね]は:s ピアノを:o ひく。:p","公園[こうえん]で:w 白[しろ]い:m 犬[いぬ]が:s 元気[げんき]に:h はしる。:p","毎朝[まいあさ]:t 兄[あに]は:s 公園[こうえん]を:w はしる。:p","大[おお]きな:m くじらが:s 広[ひろ]い:m 海[うみ]の中[なか]を:w およぐ。:p","白[しろ]い:m 雪[ゆき]が:s しずかな:m 山[やま]に:w つもる。:p","兄[あに]は:s 毎朝[まいあさ]:t 六時[ろくじ]に:t 自分[じぶん]で:h おきる。:p","先生[せんせい]は:s 今日[きょう]の:m 算数[さんすう]の:m もんだいを:o 出[だ]す。:p","わたしの:m 妹[いもうと]は:s 毎朝[まいあさ]:t 元気[げんき]に:h 歩[ある]く。:p","赤[あか]い:m 鳥[とり]が:s 高[たか]い:m 木[き]の上[うえ]で:w なく。:p","先生[せんせい]は:s 朝[あさ]の:m 教室[きょうしつ]で:w 大[おお]きな声[こえ]で:h はなす。:p","夜[よる]の:m 空[そら]に:w 大[おお]きな:m 星[ほし]が:s ひかる。:p","ぼくは:s 休[やす]みの日[ひ]に:t 友[とも]だちと:c 公園[こうえん]で:w あそぶ。:p","お父[とう]さんは:s 毎日[まいにち]:t 車[くるま]で:h 会社[かいしゃ]に:w 行[い]く。:p","小[ちい]さな:m 魚[さかな]が:s 青[あお]い:m 池[いけ]の中[なか]を:w およぐ。:p","かわいい:m 妹[いもうと]が:s 白[しろ]い:m 犬[いぬ]を:o だく。:p","雪[ゆき]の:m 日[ひ]に:t 子[こ]どもたちが:s 外[そと]で:w あそぶ。:p","弟[おとうと]は:s 朝[あさ]の:m 教室[きょうしつ]で:w 本[ほん]を:o よむ。:p","白[しろ]い:m 雲[くも]が:s 青[あお]い:m 空[そら]に:w うかぶ。:p","まるい:m 月[つき]が:s 夜[よる]の:m 山[やま]の上[うえ]に:w のぼる。:p","兄[あに]は:s 毎日[まいにち]:t 学校[がっこう]で:w ピアノを:o ひく。:p","先生[せんせい]が:s 白[しろ]い:m チョークで:h 大[おお]きな字[じ]を:o 書[か]く。:p","小[ちい]さな:m 妹[いもうと]の:m ぼうしは:s とても:h 赤[あか]い。:q","ぼくの:m 学校[がっこう]の:m 門[もん]は:s とても:h 大[おお]きい。:q","あれは:s ぼくの:m 大[おお]きな:m 白[しろ]い:m 家[いえ]だ。:n","毎朝[まいあさ]:t 姉[あね]は:s 近[ちか]くの:m 公園[こうえん]を:w はしる。:p","お父[とう]さんは:s 日曜日[にちようび]に:t 車[くるま]を:o きれいに:h あらう。:p","夏[なつ]の:m 海[うみ]で:w 子[こ]どもたちが:s 元気[げんき]に:h およぐ。:p","お母[かあ]さんが:s 朝早[あさはや]く:t 大[おお]きな:m なべで:h スープを:o 作[つく]る。:p","休[やす]みの日[ひ]に:t 姉[あね]は:s 家[いえ]で:w きれいな:m 花[はな]を:o かざる。:p","小[ちい]さな:m 鳥[とり]が:s 朝[あさ]の:m 青[あお]い:m 空[そら]を:w とぶ。:p","先生[せんせい]は:s 今日[きょう]の:m 国語[こくご]の:m 時間[じかん]に:t 大[おお]きな声[こえ]で:h はなす。:p","ぼくは:s 毎朝[まいあさ]:t 近[ちか]くの:m 公園[こうえん]で:w 犬[いぬ]と:c はしる。:p","ぼくの:m 友[とも]だちは:s 毎朝[まいあさ]:t 六時[ろくじ]に:t 自分[じぶん]で:h おきる。:p","先生[せんせい]が:s 朝[あさ]の:m 教室[きょうしつ]で:w みんなに:c 大[おお]きな声[こえ]で:h 話[はな]す。:p","あの:m 高[たか]い:m 山[やま]の:m 上[うえ]は:s いつも:t 雪[ゆき]だ。:n","秋[あき]の:m 野原[のはら]で:w 赤[あか]い:m とんぼが:s 高[たか]く:h とぶ。:p","夏[なつ]の:m 朝[あさ]に:t 兄[あに]は:s 海[うみ]で:w 大[おお]きく:h およぐ。:p","ぼくの:m 弟[おとうと]は:s 夜[よる]に:t 自分[じぶん]の:m へやで:w ぐっすり:h ねる。:p","兄[あに]は:s 休[やす]みの日[ひ]に:t 友[とも]だちと:c 広[ひろ]い:m 公園[こうえん]で:w サッカーを:o する。:p","大[おお]きな:m 月[つき]が:s 夜[よる]の:m 山[やま]の:m 上[うえ]に:w ゆっくり:h のぼる。:p","白[しろ]い:m 雪[ゆき]が:s 冬[ふゆ]の:m 夜[よる]に:t しずかな:m 町[まち]に:w ふる。:p","赤[あか]い:m ふうせんが:s 子[こ]どもたちの:m 頭[あたま]の:m 上[うえ]を:w ふわふわ:h とぶ。:p","青[あお]い:m 池[いけ]の:m 中[なか]を:w 小[ちい]さな:m 魚[さかな]が:s すいすい:h およぐ。:p","わたしは:s 毎日[まいにち]:t 家[いえ]で:w 小[ちい]さな:m 妹[いもうと]と:c 本[ほん]を:o よむ。:p",
-"あさ:t こうえんで:w 小[ちい]さな:m ねこが:s しずかに:h まるく:m ねる:p",
-"きょう:t 学校[がっこう]の:m 校[こう]ていで:w 子[こ]どもたちが:s 元気[げんき]に:h なかよく:h あそぶ:p",
-"ゆう方:t うちの:m 犬[いぬ]が:s げんかんで:w 大[おお]きく:h 三回[さんかい]:h ほえる:p",
-"はるに:w 庭[にわ]の:m 赤[あか]い:m 花[はな]が:s きれいに:h たくさん:h さく:p",
-"あさ:t 山[やま]の:m 上[うえ]で:w 白[しろ]い:m 鳥[とり]が:s 高く:h とぶ:p",
-"きのう:t 家[いえ]の:m 台所[だいどころ]で:w 母[はは]が:s カレーを:o おいしく:h 作[つく]った:p",
-"毎朝[まいあさ]:t 弟[おとうと]は:s 自分[じぶん]の:m へやで:w 大[おお]きな:m 声[こえ]で:w 歌[うた]う:p",
-"あさ:t 牧場[ぼくじょう]で:w 白[しろ]い:m うしが:s 草[くさ]を:o のんびり:h 食[た]べる:p",
-"夏[なつ]の:m あつい:m 日[ひ]に:t ぼくは:s つめたい:m 水[みず]を:o のむ:p",
-"冬[ふゆ]の:m 朝[あさ]に:t 小鳥[ことり]が:s 木[き]の:m えだで:w 元気[げんき]に:h なく:p",
-"きょう:t 図書室[としょしつ]で:w ゆかりさんが:s 長[なが]い:m 本[ほん]を:o 楽しそうに:h 読[よ]む:p",
-"夕方[ゆうがた]:t 公園[こうえん]の:m すみで:w 子[こ]ねこが:s 小[ちい]さく:h 丸[まる]く:h なっている:p",
-"あさ:t 大[おお]きな:m 池[いけ]で:w かえるが:s 水[みず]の:m 上[うえ]を:w とぶ:p",
-"きのう:t 学校[がっこう]で:w 先生[せんせい]が:s 新[あたら]しい:m 本[ほん]を:o みんなに:w 見[み]せた:p",
-"はるの:m 山[やま]に:w かわいい:m しかが:s ゆっくり:h 道[みち]を:w あるく:p",
-"あさ:t 台所[だいどころ]で:w 母[はは]が:s 白[しろ]い:m お皿[さら]に:w パンを:o ならべる:p",
-"きょう:t 校[こう]ていで:w ぼくは:s 赤[あか]い:m ボールを:o 高く:h なげた:p",
-"ゆう方:t 川[かわ]の:m 近[ちか]くで:w 大[おお]きな:m 魚[さかな]が:s ゆっくり:h およぐ:p",
-"夜[よる]:t 空[そら]に:w たくさんの:m 星[ほし]が:s きらきら:h 明[あか]るく:h かがやく:p",
-"あさ:t うちの:m へやで:w 妹[いもうと]が:s お気に入[い]りの:m 人形[にんぎょう]を:o だいている:p",
-"きょう:t 近[ちか]くの:m 店[みせ]で:w おじいさんが:s 新[あたら]しい:m くつを:o 買[か]った:p",
-"春[はる]の:m あたたかい:m 日[ひ]に:t ちょうが:s 庭[にわ]の:m 花[はな]に:w とまる:p",
-"雨[あめ]の:m 日[ひ]には:t ぼくは:s 家[いえ]で:w 大好きな:m 本[ほん]を:o 読[よ]む:p",
-"毎朝[まいあさ]:t 学校[がっこう]の:m 前[まえ]で:w 見守[みまも]りの:m 人[ひと]が:s 子[こ]どもを:o むかえる:p",
-"あさ:t 山[やま]の:m 道[みち]を:w 元気[げんき]な:m 犬[いぬ]が:s 先に:h 走[はし]る:p",
-"ゆう方:t 家[いえ]の:m 前[まえ]で:w 弟[おとうと]が:s 青い:m 自転車[じてんしゃ]を:o こぐ:p",
-"あさ:t 広[ひろ]い:m 草原[そうげん]を:w 馬[うま]が:s 力強[ちからづよ]く:h まっすぐ:h 走[はし]る:p",
-"毎日[まいにち]:t ぼくは:s 朝[あさ]ごはんに:t 大[おお]きな:m おにぎりを:o 一[ひと]つ:h 食[た]べる:p",
-"あさ:t 木[き]の:m 上[うえ]で:w 小[ちい]さな:m りすが:s 木[き]の実を:o かじる:p",
-"きょう:t 体育館[たいいくかん]で:w 子[こ]どもたちが:s 赤[あか]い:m ボールを:o 元気[げんき]に:h けった:p",
-"冬[ふゆ]の:m 寒[さむ]い:m 朝[あさ]に:t ぼくは:s あたたかい:m ココアを:o のむ:p",
-"夕方[ゆうがた]:t 学校[がっこう]の:m 花[はな]だんで:w ゆかりさんが:s 小[ちい]さな:m 花[はな]を:o 見[み]つけた:p",
-"あさ:t うちの:m 屋根[やね]に:w 黒[くろ]い:m ねこが:s じっと:h すわる:p",
-"きょう:t 図工[ずこう]の:m 時間[じかん]に:t みんなが:s 色[いろ]とりどりの:m 紙[かみ]を:o 切[き]った:p",
-"はるの:m 野原[のはら]で:w 黄色[きいろ]い:m ちょうが:s 花[はな]の:m まわりを:w とびまわる:p",
-"まいばん:t わたしは:s 自分[じぶん]の:m へやで:w お気に入[い]りの:m 本[ほん]を:o 読[よ]む:p"]};
+4:["ぼくの:m おとうとは:s 夜[よる]に:t はやく:h ねる。:p","小[ちい]さな:m 鳥[とり]が:s 木[き]の上[うえ]で:w なく。:p","山[やま]の上[うえ]に:w 大[おお]きな:m 月[つき]が:s のぼる。:p","きょうは:t 空[そら]が:s とても:h 青[あお]い。:q","わたしの:m 友[とも]だちは:s とても:h 元気[げんき]だ。:q","これは:s ぼくの:m 本[ほん]だ。:n","休[やす]みの日[ひ]に:t 姉[あね]は:s ピアノを:o ひく。:p","公園[こうえん]で:w 白[しろ]い:m 犬[いぬ]が:s 元気[げんき]に:h はしる。:p","毎朝[まいあさ]:t 兄[あに]は:s 公園[こうえん]を:w はしる。:p","大[おお]きな:m くじらが:s 広[ひろ]い:m 海[うみ]の中[なか]を:w およぐ。:p","白[しろ]い:m 雪[ゆき]が:s しずかな:m 山[やま]に:w つもる。:p","兄[あに]は:s 毎朝[まいあさ]:t 六時[ろくじ]に:t 自分[じぶん]で:h おきる。:p","先生[せんせい]は:s 今日[きょう]の:m 算数[さんすう]の:m もんだいを:o 出[だ]す。:p","わたしの:m 妹[いもうと]は:s 毎朝[まいあさ]:t 元気[げんき]に:h 歩[ある]く。:p","赤[あか]い:m 鳥[とり]が:s 高[たか]い:m 木[き]の上[うえ]で:w なく。:p","先生[せんせい]は:s 朝[あさ]の:m 教室[きょうしつ]で:w 大[おお]きな声[こえ]で:h はなす。:p","夜[よる]の:m 空[そら]に:w 大[おお]きな:m 星[ほし]が:s ひかる。:p","ぼくは:s 休[やす]みの日[ひ]に:t 友[とも]だちと:c 公園[こうえん]で:w あそぶ。:p","お父[とう]さんは:s 毎日[まいにち]:t 車[くるま]で:h 会社[かいしゃ]に:w 行[い]く。:p","小[ちい]さな:m 魚[さかな]が:s 青[あお]い:m 池[いけ]の中[なか]を:w およぐ。:p","かわいい:m 妹[いもうと]が:s 白[しろ]い:m 犬[いぬ]を:o だく。:p","雪[ゆき]の:m 日[ひ]に:t 子[こ]どもたちが:s 外[そと]で:w あそぶ。:p","弟[おとうと]は:s 朝[あさ]の:m 教室[きょうしつ]で:w 本[ほん]を:o よむ。:p","白[しろ]い:m 雲[くも]が:s 青[あお]い:m 空[そら]に:w うかぶ。:p","まるい:m 月[つき]が:s 夜[よる]の:m 山[やま]の上[うえ]に:w のぼる。:p","兄[あに]は:s 毎日[まいにち]:t 学校[がっこう]で:w ピアノを:o ひく。:p","先生[せんせい]が:s 白[しろ]い:m チョークで:h 大[おお]きな字[じ]を:o 書[か]く。:p","小[ちい]さな:m 妹[いもうと]の:m ぼうしは:s とても:h 赤[あか]い。:q","ぼくの:m 学校[がっこう]の:m 門[もん]は:s とても:h 大[おお]きい。:q","あれは:s ぼくの:m 大[おお]きな:m 白[しろ]い:m 家[いえ]だ。:n","毎朝[まいあさ]:t 姉[あね]は:s 近[ちか]くの:m 公園[こうえん]を:w はしる。:p","お父[とう]さんは:s 日曜日[にちようび]に:t 車[くるま]を:o きれいに:h あらう。:p","夏[なつ]の:m 海[うみ]で:w 子[こ]どもたちが:s 元気[げんき]に:h およぐ。:p","お母[かあ]さんが:s 朝早[あさはや]く:t 大[おお]きな:m なべで:h スープを:o 作[つく]る。:p","休[やす]みの日[ひ]に:t 姉[あね]は:s 家[いえ]で:w きれいな:m 花[はな]を:o かざる。:p","小[ちい]さな:m 鳥[とり]が:s 朝[あさ]の:m 青[あお]い:m 空[そら]を:w とぶ。:p","先生[せんせい]は:s 今日[きょう]の:m 国語[こくご]の:m 時間[じかん]に:t 大[おお]きな声[こえ]で:h はなす。:p","ぼくは:s 毎朝[まいあさ]:t 近[ちか]くの:m 公園[こうえん]で:w 犬[いぬ]と:c はしる。:p","ぼくの:m 友[とも]だちは:s 毎朝[まいあさ]:t 六時[ろくじ]に:t 自分[じぶん]で:h おきる。:p","先生[せんせい]が:s 朝[あさ]の:m 教室[きょうしつ]で:w みんなに:c 大[おお]きな声[こえ]で:h 話[はな]す。:p","あの:m 高[たか]い:m 山[やま]の:m 上[うえ]は:s いつも:t 雪[ゆき]だ。:n","秋[あき]の:m 野原[のはら]で:w 赤[あか]い:m とんぼが:s 高[たか]く:h とぶ。:p","夏[なつ]の:m 朝[あさ]に:t 兄[あに]は:s 海[うみ]で:w 大[おお]きく:h およぐ。:p","ぼくの:m 弟[おとうと]は:s 夜[よる]に:t 自分[じぶん]の:m へやで:w ぐっすり:h ねる。:p","兄[あに]は:s 休[やす]みの日[ひ]に:t 友[とも]だちと:c 広[ひろ]い:m 公園[こうえん]で:w サッカーを:o する。:p","大[おお]きな:m 月[つき]が:s 夜[よる]の:m 山[やま]の:m 上[うえ]に:w ゆっくり:h のぼる。:p","白[しろ]い:m 雪[ゆき]が:s 冬[ふゆ]の:m 夜[よる]に:t しずかな:m 町[まち]に:w ふる。:p","赤[あか]い:m ふうせんが:s 子[こ]どもたちの:m 頭[あたま]の:m 上[うえ]を:w ふわふわ:h とぶ。:p","青[あお]い:m 池[いけ]の:m 中[なか]を:w 小[ちい]さな:m 魚[さかな]が:s すいすい:h およぐ。:p","わたしは:s 毎日[まいにち]:t 家[いえ]で:w 小[ちい]さな:m 妹[いもうと]と:c 本[ほん]を:o よむ。:p"]};
 const ALL=[];for(const l in RAW)RAW[l].forEach(r=>ALL.push({raw:r,n:r.split(' ').length}));
 const R=['みならいハンター','ひよこハンター','かけだしハンター','ことばハンター','一[いち]にんまえハンター','するどいハンター','ベテランハンター','ダンジョンハンター','名人[めいじん]ハンター','しんそうのハンター','でんせつのハンター','文[ぶん]のおうさま'],TH=[0,40,100,180,290,430,600,800,1050,1350,1700,2100];
 const IT=[{id:'forest',e:'🌲',n:'くらいもり',c:30,b:'linear-gradient(#0f2a1a,#071409)'},{id:'ice',e:'🧊',n:'こおりのどうくつ',c:40,b:'linear-gradient(#10324a,#07131f)'},{id:'lava',e:'🌋',n:'ようがん',c:50,b:'linear-gradient(#5a1a0a,#1a0805)'},{id:'sky',e:'🌌',n:'ほしぞら',c:60,b:'linear-gradient(#2b1a5a,#0a0716)'},
@@ -99,7 +70,7 @@ const M=[{id:'s',t:'主語[しゅご]を5かい見[み]つける',n:5},{id:'p',t
 const $=i=>document.getElementById(i),rb=s=>s.replace(/([一-龠々]+)\[([^\]]+)\]/g,'<ruby>$1<rt>$2</rt></ruby>');
 const P=s=>s.split(' ').map(t=>{const i=t.lastIndexOf(':');return{t:t.slice(0,i),k:t.slice(i+1)}});
 const cl=t=>t.replace('。',''),nm=t=>cl(t).replace(/[はが]$/,''),isP=k=>/[pqn]/.test(k);
-let S={xp:0,coins:0,best:0,deep:0,own:[],bg:'',nb:[],day:'',m:{s:0,p:0,f:0,d:{}}};
+let S={xp:0,coins:0,best:0,deep:0,own:[],bg:'',inv:{},tr:[],nb:[],day:'',m:{s:0,p:0,f:0,d:{}}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('shugo_ft')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('shugo_ft',JSON.stringify(S))}catch(e){}};
 const td=new Date().toISOString().slice(0,10);if(S.day!==td){S.day=td;S.m={s:0,p:0,f:0,d:{}}}
@@ -113,9 +84,8 @@ $('app').innerHTML=rb(`<h1>🏹 主語[しゅご]と述語[じゅつご]ハン�
 <div class=card><div class=row><span class=badge>Lv.${r+1} ${R[r]}</span><span>⭐ ${S.xp}XP</span></div>
 <div class=bar><i style="width:${pc}%"></i></div><div style="text-align:center">${nx?'つぎの称号[しょうごう]まで あと '+(nx-S.xp)+'XP → 「'+R[r+1]+'」':'さいこうの称号[しょうごう]！'}</div></div>
 <button class=go onclick=enter()>⚔ ダンジョンに もぐる！<br><small>B1Fから スタート。ハートは 3つ</small></button>
-<div class=room style="${bg?'background:'+bg:''}">${de||''}</div>
-<div class=row><button class=alt onclick=notebook()>📒 まちがいノート（${S.nb.length}）</button></div>
-<div class=card><div style="font-size:1.2rem">📅 きょうのミッション</div>${M.map(m=>`<div class=nb style="${S.m.d[m.id]?'text-decoration:line-through;':''}">${m.t}（${Math.min(S.m[m.id]||0,m.n)}/${m.n}）</div>`).join('')}</div>`)}
+<div class=row><button class=alt onclick=notebook()>📒 まちがいノート（${S.nb.length}）</button><button class=alt onclick=shop()>🛒 ショップ</button><button class=alt onclick=vault()>🏛 宝物庫[ほうもつこ]</button></div>
+<div class=card><div style="font-size:1.2rem">📅 きょうのミッション</div>${M.map(m=>`<div class=nb>${S.m.d[m.id]?'✅':'⬜'} ${m.t}（${Math.min(S.m[m.id]||0,m.n)}/${m.n}）</div>`).join('')}</div>`)}
 function enter(){run={f:1,hp:3,coins:0,xp:0,ok:0,t:0,used:[],redo:[],r0:rank()};streak=0;floor()}
 const tl=f=>f<=3?2:f<=7?3:f<=12?4:f<=18?5:f<=24?6:7;
 function floor(){const f=run.f,t=tl(f);run.t++;let q;const ri=run.redo.findIndex(e=>e.due<=run.t);
@@ -153,7 +123,26 @@ $('app').innerHTML=rb(`<div class=over>GAME OVER</div><div class="card res"><div
 ゆかで ひろった 🪙${run.coins} ＋ もぐったボーナス 🪙${b}<br>⭐ +${run.xp}XP　クリアした かいそう ${run.ok}<br>${up?'🌟 ランクアップ！ 「'+R[rank()]+'」になったよ！<br>':''}もっているコイン 🪙${S.coins}</div>
 <div class=row><button class=go style="width:auto" onclick=enter()>⚔ もういちど もぐる</button><button class=alt onclick=home()>🚪 入口[いりぐち]へ</button></div>`)}
 function notebook(){$('app').innerHTML=rb(`<h1>📒 まちがいノート</h1><div class=card>${S.nb.length?S.nb.map(e=>`<div class=nb>${e.a==='B'?'主語[しゅご]と述語[じゅつご]':e.a==='S'?'主語[しゅご]':'述語[じゅつご]'}：${P(ALL[e.k].raw).map(t=>t.t).join('')}</div>`).join('')+'<div class=nb style="color:var(--sub)">ここの もんだいは、ダンジョンで また出[で]てくるよ。ただしく こたえると ノートから きえるよ！</div>':'からっぽ！ すごい！'}</div><div class=row><button class=alt onclick=home()>🏠 ホーム</button></div>`)}
-function shop(){$('app').innerHTML=rb(`<h1>🎁 おたから</h1><div class=card style="text-align:center;font-size:1.6rem;padding:36px 14px">じゅんびちゅう</div><div class=row><button class=alt onclick=home()>🏠 ホーム</button></div>`)}
-function buy(id){const i=IT.find(v=>v.id===id),o=S.own.includes(id);if(o){if(i.b)S.bg=id}else if(S.coins>=i.c){S.coins-=i.c;S.own.push(id);if(i.b)S.bg=id}else toast('コインが たりないよ');save();shop()}
+const TR=[{id:'gold',e:'🪙',n:'きんかい',c:300,z:18},{id:'jems',e:'💎',n:'ほうせき',c:600,z:16},{id:'sword',e:'🗡️',n:'でんせつのつるぎ',c:1000,z:14},{id:'box',e:'🧰',n:'たからばこ',c:1500,z:20},{id:'crown',e:'👑',n:'おうかん',c:2500,z:16}];
+const TU='https://mrs-shrimp.github.io/2kokugo/image/treasure/',tr=id=>TR.find(t=>t.id===id),inv=id=>S.inv[id]||0,free=id=>inv(id)-S.tr.filter(o=>o.id===id).length;
+const img=t=>`<span class=em>${t.e}</span><img src="${TU+t.id}.png" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()">`;
+let sel=null;
+function shop(){$('app').innerHTML=rb(`<h1>🛒 ショップ</h1><div class="big gd"><small>🪙 もっているコイン</small><b>${S.coins}</b></div><div class=grid>${TR.map(t=>`<div class="card it"><div class=tb>${img(t)}</div>${t.n}<br><span class=px style="color:var(--gold);font-size:1.5rem">🪙${t.c}</span><br><small>もっている ${inv(t.id)}こ</small><br><button class=sm onclick="buy('${t.id}')" style="${S.coins>=t.c?'':'opacity:.5'}">かう</button></div>`).join('')}</div><div style="text-align:center;color:var(--sub)">かった たからは 宝物庫[ほうもつこ]に おけるよ。おなじ たからを 2こ おきたいときは、もう1こ かおう！</div><div class=row><button class=alt onclick=vault()>🏛 宝物庫[ほうもつこ]へ</button><button class=alt onclick=home()>🏠 ホーム</button></div>`)}
+function buy(id){const t=tr(id);if(S.coins<t.c)return toast('コインが たりないよ！ もっと もぐろう');S.coins-=t.c;S.inv[id]=inv(id)+1;save();toast(t.n+'を てにいれた！');shop()}
+function vault(){sel=null;$('app').innerHTML=rb(`<h1>🏛 宝物庫[ほうもつこ]</h1><div class=vr id=vr style="background:url(${TU}room.png) center/cover,linear-gradient(#3a2d1c,#120d08)"></div><div id=ctl class=card></div><div class=card><div>🎒 もっている たから（タップして おく）</div><div class=row id=tray style="margin-top:8px"></div></div><div class=row><button class=alt onclick=shop()>🛒 ショップ</button><button class=alt onclick=clr()>🧹 ぜんぶ かたづける</button><button class=alt onclick=home()>🏠 ホーム</button></div>`);drawV()}
+function drawV(){$('vr').innerHTML=S.tr.map((o,i)=>`<div class="ti${o.u===sel?' sel':''}" data-u="${o.u}" style="left:${o.x}%;top:${o.y}%;width:${o.s}%;z-index:${i+1};--z:${o.s}">${img(tr(o.id))}</div>`).join('');
+document.querySelectorAll('.ti').forEach(el=>el.onpointerdown=e=>dn(e,el));
+$('tray').innerHTML=TR.filter(t=>inv(t.id)>0).map(t=>`<button class=alt onclick="put('${t.id}')" style="${free(t.id)?'':'opacity:.4'}"><span style="font-size:1.6rem">${t.e}</span> ${t.n}<br>のこり ${free(t.id)}／${inv(t.id)}</button>`).join('')||'<div class=nb>まだ なにも ないよ。ショップで かおう！</div>';drawC()}
+function drawC(){const o=S.tr.find(x=>x.u===sel);$('ctl').innerHTML=rb(o?`<div style="margin-bottom:8px">「${tr(o.id).n}」を えらんでるよ</div><div class=row><button class=sm onclick=sz(3)>🔍＋ 大[おお]きく</button><button class=sm onclick=sz(-3)>🔎－ 小[ちい]さく</button><button class=sm onclick=zo(1)>⬆ 前[まえ]へ</button><button class=sm onclick=zo(-1)>⬇ 後[うし]ろへ</button><button class=sm onclick=rmv()>🧹 かたづける</button></div>`:'<div class=nb>たからを タップすると、大[おお]きさ・前[まえ]うしろ・かたづけが できるよ。ドラッグで うごかせるよ。</div>')}
+function dn(e,el){e.preventDefault();const u=+el.dataset.u,o=S.tr.find(x=>x.u===u),r=$('vr').getBoundingClientRect(),dx=(e.clientX-r.left)/r.width*100-o.x,dy=(e.clientY-r.top)/r.height*100-o.y;
+if(sel!==u){sel=u;document.querySelectorAll('.ti').forEach(x=>x.classList.toggle('sel',+x.dataset.u===u));drawC()}
+el.setPointerCapture(e.pointerId);const cl=v=>Math.max(0,Math.min(100,v));
+el.onpointermove=v=>{o.x=cl((v.clientX-r.left)/r.width*100-dx);o.y=cl((v.clientY-r.top)/r.height*100-dy);el.style.left=o.x+'%';el.style.top=o.y+'%'};
+el.onpointerup=()=>{el.onpointermove=null;save()}}
+function put(id){if(free(id)<=0)return;const u=S.nu=(S.nu||0)+1;S.tr.push({u,id,x:30+Math.random()*40,y:50+Math.random()*25,s:tr(id).z});sel=u;save();drawV()}
+function sz(d){const o=S.tr.find(x=>x.u===sel);if(!o)return;o.s=Math.max(6,Math.min(70,o.s+d));save();drawV()}
+function zo(d){const i=S.tr.findIndex(x=>x.u===sel),j=i+d;if(i<0||j<0||j>=S.tr.length)return;[S.tr[i],S.tr[j]]=[S.tr[j],S.tr[i]];save();drawV()}
+function rmv(){S.tr=S.tr.filter(x=>x.u!==sel);sel=null;save();drawV()}
+function clr(){S.tr=[];sel=null;save();drawV()}
 home();
 </script></body></html>
