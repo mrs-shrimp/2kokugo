@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>カタカナつかわずにつたえよう！</title>
+<meta name="claude:search" content="カタカナ語を使わずにお題を説明して当てる、2〜6人向けの言葉のパーティーゲーム。タブレットで遊べる。ワードバトラーやタブーに似ている。お題は300種類以上、難易度3段階、タイマー付き。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#2b2a33;--sub:#6b6878;--pri:#ff6b35;--pri2:#e4501c;--ok:#2fa866;--ng:#d94a4a;--ln:#f0dfc4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1f1d28;--card:#2b2938;--ink:#f6f3ff;--sub:#b5b0c8;--ln:#403d52}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+#app{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:14px;text-align:center;max-width:900px;margin:auto}
+h1{font-size:clamp(32px,7vw,64px);line-height:1.25;margin:0;color:var(--pri);letter-spacing:.05em}
+h2{font-size:clamp(22px,4vw,34px);margin:0}
+.sub{color:var(--sub);font-size:clamp(15px,2.4vw,20px)}
+.card{background:var(--card);border:2px solid var(--ln);border-radius:22px;padding:16px 20px;width:100%}
+.row{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+button{font:inherit;font-weight:700;font-size:clamp(18px,3vw,26px);min-height:60px;padding:10px 24px;border-radius:18px;border:0;background:var(--pri);color:#fff;cursor:pointer;box-shadow:0 5px 0 var(--pri2)}
+button:disabled{opacity:.35}button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--pri2)}
+button.s{background:var(--card);color:var(--ink);border:2px solid var(--ln);box-shadow:0 4px 0 var(--ln)}
+button.s.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.ok{background:var(--ok);box-shadow:0 5px 0 #1f7d4a}button.ng{background:var(--ng);box-shadow:0 5px 0 #a73030}
+button.big{font-size:clamp(24px,4vw,36px);min-height:80px;padding:14px 40px}
+.topic{font-size:clamp(56px,15vw,150px);font-weight:900;line-height:1.1;word-break:break-all}
+.lv{font-size:22px;color:var(--pri)}
+.bar{height:16px;background:var(--ln);border-radius:9px;width:100%;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);transition:width .2s linear}
+.bar.warn i{background:var(--ng)}.time{font-size:clamp(36px,8vw,64px);font-weight:900}.warn .time,.time.warn{color:var(--ng);animation:p .5s infinite alternate}
+@keyframes p{to{transform:scale(1.12)}}@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.pop{animation:pop .35s}
+input[type=text]{font:inherit;font-size:20px;padding:10px;border-radius:12px;border:2px solid var(--ln);background:var(--card);color:var(--ink);width:150px;text-align:center}
+.sc{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.sc span{background:var(--card);border:2px solid var(--ln);border-radius:12px;padding:4px 12px;font-size:16px}.sc .me{border-color:var(--pri);font-weight:900}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.top{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:12px}.top button{min-height:44px;font-size:16px;padding:6px 14px}
+.rk{font-size:clamp(22px,4vw,32px);text-align:left;padding:6px 0;display:flex;justify-content:space-between}
+</style></head><body><div id="app"></div>
+<script>
+var L={1:"ケーキ バナナ トマト ミルク パン ジュース カレー ラーメン ハンバーガー サラダ アイス チョコレート クッキー ポテト ゼリー プリン ヨーグルト バター ジャム サンドイッチ ピザ スパゲッティ オムレツ ライオン ゾウ キリン パンダ ウサギ ペンギン コアラ カンガルー ゴリラ ラッコ イルカ クジラ カメ カエル ヘビ ノート ランドセル テスト チョーク ロッカー ベル プール ピアノ リコーダー テレビ カメラ ベッド タオル ハンカチ カーテン ドア コップ スプーン フォーク ナイフ ポスト バス タクシー トラック ヘリコプター ロケット サッカー テニス ボール バット グローブ ゴール ゲーム ブランコ シーソー トランプ ジャングルジム スキー スケート マラソン リレー ダンス ヒーロー ピアニスト コック ホテル スーパー コンビニ レストラン デパート トイレ エレベーター ベランダ ドラム ギター ハープ ラッパ ハーモニカ マイク ポケット マスク ボタン リボン ベルト ジャンパー サンダル".split(" "),
+2:"ピクニック キャンプ バーベキュー リュック テント ランプ マッチ ロープ ハンモック ガソリン エンジン ハンドル ブレーキ タイヤ トンネル ホーム ベンチ エスカレーター パトカー ショベルカー クレーン フェリー ヨット ボート パラシュート ゴンドラ ロープウェー マンション アパート ビル タワー ドーム スタジアム ステージ カーニバル パレード サーカス ピエロ マジシャン カメラマン パイロット ドクター ナース パティシエ アナウンサー キャスター サラリーマン アルバイト レシピ メニュー デザート スイーツ ドレッシング ソース ケチャップ マヨネーズ マーガリン クリーム シロップ キャラメル ココア コーヒー ミルクティー ソーダ レモネード オレンジ メロン キウイ パイナップル マンゴー アボカド ピーマン キャベツ カボチャ ブロッコリー カリフラワー セロリ パセリ コショウ ガム キャンディー マシュマロ ドーナツ パンケーキ ワッフル クレープ ホットケーキ サイクリング ジョギング ストレッチ トレーニング ラケット シュート ドリブル パス キャッチャー ピッチャー ホームラン バトン ハードル ゼッケン ホイッスル スタート ゴーグル ヘルメット ライフジャケット ボウリング ビリヤード バドミントン ゴルフ ラグビー ボクシング".split(" "),
+3:"アイデア ヒント ルール マナー チャンス ピンチ ミス ヒーロー ライバル チーム リーダー メンバー ボランティア コミュニケーション リラックス ストレス エネルギー パワー スピード バランス リズム メロディー ハーモニー テンポ コンクール アンケート インタビュー プレゼント サプライズ メッセージ アドバイス アルバム イメージ スケジュール プログラム リサイクル エコ ゴミ クリーン コンピューター キーボード マウス パスワード メール ネット ウイルス アプリ ロボット ドローン スマートフォン タブレット カレンダー アラーム タイマー スイッチ コンセント リモコン エアコン ヒーター ストーブ ドライヤー アイロン ミシン カーペット ソファー クッション ハンガー ポスター カタログ コピー ファイル ホチキス ステッカー カッター コンパス ジャンボ ミニ スマイル ジョーク ナンバー ゼロ プラス マイナス グラム センチ メートル リットル パーセント ゾンビ ドラゴン モンスター エイリアン ユーフォー マジック ミステリー ファンタジー アドベンチャー ヒマラヤ サハラ アマゾン ピラミッド オーロラ ジャングル サバンナ ミイラ".split(" ")};
+var ALL=[];[1,2,3].forEach(function(l){var s={};L[l].forEach(function(w){if(!s[w]){s[w]=1;ALL.push({w:w,l:l})}})});
+var tips=["「どんなときにつかう？」からはなしてみよう","「どんなかたち？なにいろ？」をいってみよう","「なにでできてる？」「どこにある？」","「だれがつかう？」をおもいだしてみよう","ほかのことばにいいかえてみよう","にているものとくらべてみよう"];
+var S={n:3,lv:0,t:60,r:2,snd:true,fx:true,names:[]},G=null,AC=null,used={},tm=null,app=document.getElementById("app");
+try{used=JSON.parse(localStorage.getItem("kt_used")||"{}")}catch(e){used={}}
+function save(){try{localStorage.setItem("kt_used",JSON.stringify(used))}catch(e){}}
+function beep(f,d,t){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=t||"sine";o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12))}catch(e){}}
+function seq(a){a.forEach(function(f,i){setTimeout(function(){beep(f,.14)},i*130)})}
+function nm(i){return(S.names[i]&&S.names[i].trim())||"プレイヤー"+(i+1)}
+function next(){var lv=S.lv?[S.lv]:[1,2,3];var f=function(){return ALL.filter(function(x){return lv.indexOf(x.l)>=0&&!used[x.w]})};var a=f();if(!a.length){ALL.forEach(function(x){if(lv.indexOf(x.l)>=0)delete used[x.w]});a=f()}var x=a[Math.floor(Math.random()*a.length)];used[x.w]=1;save();return x}
+function seg(id,opts,cur,fn){return '<div class="row">'+opts.map(function(o){return '<button class="s'+(o[0]==cur?' on':'')+'" onclick="'+fn+JSON.stringify(o[0])+')">'+o[1]+'</button>'}).join("")+'</div>'}
+function toTitle(){clearInterval(tm);G=null;app.innerHTML='<h1>カタカナつかわずに<br>つたえよう！</h1><div class="sub">カタカナごをつかわずに、おだいをせつめいしてあてよう！</div><button class="big" onclick="setup()">あそぶ</button><div class="row"><button class="s'+(S.snd?' on':'')+'" onclick="tg(\'snd\')">こうかおん '+(S.snd?'ON':'OFF')+'</button><button class="s'+(S.fx?' on':'')+'" onclick="tg(\'fx\')">えんしゅつ '+(S.fx?'ON':'OFF')+'</button></div><div class="sub">おだい '+ALL.length+'こ ／ しょきゅう・ちゅうきゅう・じょうきゅう</div>'}
+function tg(k){S[k]=!S[k];if(k=="snd")beep(660);toTitle()}
+function setup(){var h='<h2>ゲームのせってい</h2><div class="card"><div class="sub">にんずう</div>'+seg("n",[2,3,4,5,6].map(function(x){return[x,x+"にん"]}),S.n,"set('n',")+'<div class="row" style="margin-top:10px">';for(var i=0;i<S.n;i++)h+='<input type="text" maxlength="6" placeholder="プレイヤー'+(i+1)+'" value="'+(S.names[i]||"").replace(/"/g,"")+'" oninput="S.names['+i+']=this.value">';h+='</div></div><div class="card"><div class="sub">むずかしさ</div>'+seg("lv",[[1,"しょきゅう"],[2,"ちゅうきゅう"],[3,"じょうきゅう"],[0,"ミックス"]],S.lv,"set('lv',")+'</div><div class="card"><div class="sub">ひとりのせいげんじかん</div>'+seg("t",[[30,"30びょう"],[60,"60びょう"],[90,"90びょう"],[120,"120びょう"]],S.t,"set('t',")+'<div class="sub" style="margin-top:10px">ぜんいんがせつめいするかいすう</div>'+seg("r",[[1,"1かい"],[2,"2かい"],[3,"3かい"]],S.r,"set('r',")+'</div><div class="row"><button class="s" onclick="toTitle()">もどる</button><button class="big" onclick="start()">スタート！</button></div>';app.innerHTML=h}
+function set(k,v){S[k]=v;setup()}
+function start(){G={turn:0,sc:[],lastSec:99};for(var i=0;i<S.n;i++)G.sc.push(0);window.onbeforeunload=function(){return G?"ゲームがおわっていません":undefined};ready()}
+function who(){return G.turn%S.n}
+function scoreBar(){return '<div class="sc">'+G.sc.map(function(s,i){return '<span class="'+(i==who()?'me':'')+'">'+nm(i)+' '+s+'てん</span>'}).join("")+'</div>'}
+function quitBtn(){return '<div class="top"><button class="s" onclick="askQuit()">やめる</button></div>'}
+function ready(){clearInterval(tm);var p=who();app.innerHTML=quitBtn()+scoreBar()+'<div class="sub">'+(Math.floor(G.turn/S.n)+1)+'しゅうめ ／ '+S.r+'しゅう</div><div class="sub">つぎにせつめいするのは…</div><div class="topic pop" style="color:var(--pri)">'+nm(p)+'</div><div class="sub">ほかのひとは、がめんをみないでね！<br>ヒント：'+tips[Math.floor(Math.random()*tips.length)]+'</div><button class="big" onclick="play()">おだいをみる（'+S.t+'びょう）</button>';beep(520)}
+function play(){G.end=Date.now()+S.t*1000;G.ok=0;G.pts=0;G.pen=0;G.lastSec=99;G.cur=next();draw();tm=setInterval(tick,150);beep(880)}
+function draw(){var c=G.cur;app.innerHTML=quitBtn()+scoreBar()+'<div class="time" id="tm">'+S.t+'</div><div class="bar" id="br"><i style="width:100%"></i></div><div class="lv">'+"★".repeat(c.l)+'</div><div class="topic pop" id="tp">'+c.w+'</div><div class="sub">カタカナごはつかわずにせつめい！</div><div class="row"><button class="ok big" onclick="right()">せいかい！</button><button class="s big" onclick="pass()">パス</button><button class="ng" onclick="bad()">カタカナつかった −1</button></div>'}
+function tick(){var r=Math.max(0,(G.end-Date.now())/1000),s=Math.ceil(r),t=document.getElementById("tm"),b=document.getElementById("br");if(t){t.textContent=s;t.className="time"+(s<=10?" warn":"");b.className="bar"+(s<=10?" warn":"");b.firstChild.style.width=(r/S.t*100)+"%"}if(s<=10&&s!=G.lastSec&&s>0)beep(1000,.06);G.lastSec=s;if(r<=0)endTurn()}
+function flash(){if(!S.fx)return;var e=document.getElementById("tp");if(e){e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop")}}
+function ovs(h){var o=document.getElementById("gs");if(!o){o=document.createElement("div");o.className="ov";o.id="gs";document.body.appendChild(o)}o.innerHTML='<div class="card">'+h+'</div>'}
+function others(){var a=[];for(var i=0;i<S.n;i++)if(i!=who())a.push(i);return a}
+function right(){var o=others(),h='<h2>だれがあてた？</h2><div class="sub">ひとりのとき</div><div class="row" style="margin:10px 0 14px">'+o.map(function(i){return '<button onclick="guess(['+i+'])">'+nm(i)+'</button>'}).join("")+'</div>';if(o.length>=2){h+='<div class="sub">ふくすうのとき</div><div class="row" style="margin-top:10px">';for(var k=2;k<o.length;k++)h+='<button class="s" onclick="gsel('+k+')">'+k+'にんあてた</button>';h+='<button class="ok" onclick="guess(others())">みんなであてた</button></div>'}h+='<div class="row" style="margin-top:14px"><button class="s" onclick="gx()">とじる</button></div>';ovs(h)}
+function gx(){var o=document.getElementById("gs");if(o)o.remove()}
+function gsel(k){G.k=k;G.sel=[];gdraw()}
+function gdraw(){ovs('<h2>あてた '+G.k+'にんを えらぼう</h2><div class="sub">'+G.sel.length+' / '+G.k+'</div><div class="row" style="margin:14px 0">'+others().map(function(i){return '<button class="s'+(G.sel.indexOf(i)>=0?' on':'')+'" onclick="gtog('+i+')">'+nm(i)+'</button>'}).join("")+'</div><div class="row"><button class="s" onclick="right()">もどる</button><button '+(G.sel.length==G.k?'':'disabled ')+'onclick="guess(G.sel)">けってい</button></div>')}
+function gtog(i){var x=G.sel.indexOf(i);if(x>=0)G.sel.splice(x,1);else if(G.sel.length<G.k)G.sel.push(i);gdraw()}
+function guess(a){gx();var pt=G.cur.l;G.sc[who()]+=pt;G.pts+=pt;G.ok++;a.forEach(function(i){G.sc[i]+=1});seq([660,880,1100]);G.cur=next();draw();flash()}
+function pass(){beep(300,.15,"square");G.cur=next();draw()}
+function bad(){G.sc[who()]-=1;G.pts-=1;G.pen++;beep(180,.25,"sawtooth");flash()}
+function endTurn(){clearInterval(tm);var o=document.getElementById("gs");if(o)o.remove();seq([880,660,440]);var last=G.turn+1>=S.n*S.r;app.innerHTML=scoreBar()+'<h2>'+nm(who())+'さん、おつかれさま！</h2><div class="card"><div class="topic" style="font-size:clamp(48px,12vw,100px)">'+G.ok+'<span style="font-size:.4em">もん せいかい</span></div><div class="sub">このターンのとくてん '+G.pts+'てん'+(G.pen?'（カタカナつかった '+G.pen+'かい）':'')+'</div></div><button class="big" onclick="advance()">'+(last?'けっかをみる':'つぎのひとへ')+'</button>'}
+function advance(){G.turn++;if(G.turn>=S.n*S.r)final();else ready()}
+function final(){window.onbeforeunload=null;var a=G.sc.map(function(s,i){return{i:i,s:s}}).sort(function(x,y){return y.s-x.s}),m=["🥇","🥈","🥉"];app.innerHTML='<h2>さいしゅうけっか</h2><div class="topic pop" style="font-size:clamp(40px,10vw,90px);color:var(--pri)">'+nm(a[0].i)+(a[1]&&a[1].s==a[0].s?'ほか':'')+'のかち！</div><div class="card">'+a.map(function(x,k){return '<div class="rk"><span>'+(m[k]||(k+1)+'い')+' '+nm(x.i)+'</span><b>'+x.s+'てん</b></div>'}).join("")+'</div><div class="row"><button class="big" onclick="start()">もういちど</button><button class="s" onclick="setup()">せっていへ</button><button class="s" onclick="toTitle()">タイトル</button></div>';seq([523,659,784,1047])}
+function askQuit(){clearInterval(tm);G.pausedAt=Date.now();var o=document.createElement("div");o.className="ov";o.id="qo";o.innerHTML='<div class="card"><h2>ゲームをやめますか？</h2><div class="row" style="margin-top:14px"><button class="s" onclick="resume()">つづける</button><button class="ng" onclick="document.getElementById(\'qo\').remove();window.onbeforeunload=null;toTitle()">やめる</button></div></div>';document.body.appendChild(o)}
+function resume(){document.getElementById("qo").remove();if(G.end){G.end+=Date.now()-G.pausedAt;if(G.cur&&document.getElementById("tm"))tm=setInterval(tick,150)}}
+toTitle();
+</script></body></html>
