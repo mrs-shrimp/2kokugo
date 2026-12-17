@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ポイント表</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;font-family:"Yu Gothic","Meiryo",sans-serif;background:#fff}
+body{padding:12px}
+.toolbar{display:flex;justify-content:center;gap:10px;margin:0 auto 12px}
+.point-btn{min-width:76px;padding:9px 22px;border:1px solid #aaa;border-radius:5px;background:#f4f4f4;color:#222;font-size:18px;font-weight:700;cursor:pointer}
+.point-btn.selected{background:#333;color:#fff;border-color:#333}
+.board{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(6,minmax(75px,1fr));gap:7px}
+.cell{min-width:0;min-height:clamp(75px,13vh,130px);padding:0;border:1px solid #999;border-radius:3px;background:#fff;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;color:#222}
+.cell:hover{background:#f5f5f5}
+.score{font-size:clamp(28px,4vw,44px);font-weight:700;line-height:1}
+.cell.has-points{background:#f2f2f2}
+.pop{position:absolute;top:7px;right:9px;font-size:15px;font-weight:700;animation:pop .5s ease-out}
+@keyframes pop{0%{opacity:0;transform:translateY(8px)}35%{opacity:1;transform:translateY(-3px)}100%{opacity:0;transform:translateY(-17px)}}
+button:focus-visible{outline:3px solid #777;outline-offset:2px}
+@media(max-width:600px){body{padding:7px}.toolbar{gap:6px;margin-bottom:8px}.point-btn{min-width:0;padding:8px 15px;font-size:16px}.board{gap:4px;grid-template-rows:repeat(6,minmax(65px,1fr))}.cell{min-height:65px}.score{font-size:clamp(23px,6vw,36px)}}
+</style>
+</head>
+<body>
+<nav class="toolbar" aria-label="登録ポイント">
+  <button class="point-btn selected" data-value="1" aria-pressed="true">＋１</button>
+  <button class="point-btn" data-value="2" aria-pressed="false">＋２</button>
+  <button class="point-btn" data-value="3" aria-pressed="false">＋３</button>
+</nav>
+<main class="board" id="board" aria-label="5列6行のポイントマス"></main>
+<script>
+(() => {
+  const scores = Array(30).fill(0);
+  let selected = 1;
+  const board = document.getElementById('board');
+  const buttons = [...document.querySelectorAll('.point-btn')];
+  const toJa = n => String(n).replace(/[0-9]/g, d => '０１２３４５６７８９'[Number(d)]);
+
+  function render() {
+    board.replaceChildren();
+    scores.forEach((score, index) => {
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'cell' + (score ? ' has-points' : '');
+      cell.setAttribute('aria-label', `マス${index + 1}、${score}ポイント`);
+      const value = document.createElement('span');
+      value.className = 'score';
+      value.textContent = score ? toJa(score) : '';
+      cell.appendChild(value);
+      cell.addEventListener('click', () => {
+        scores[index] += selected;
+        render();
+        const pop = document.createElement('span');
+        pop.className = 'pop';
+        pop.textContent = `＋${toJa(selected)}`;
+        board.children[index].appendChild(pop);
+      });
+      board.appendChild(cell);
+    });
+  }
+
+  buttons.forEach(button => button.addEventListener('click', () => {
+    selected = Number(button.dataset.value);
+    buttons.forEach(item => {
+      const active = item === button;
+      item.classList.toggle('selected', active);
+      item.setAttribute('aria-pressed', String(active));
+    });
+  }));
+
+  render();
+})();
+</script>
+</body>
+</html>
